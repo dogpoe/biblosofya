@@ -1,5 +1,5 @@
 // BibloSofya: uygulama dosyalarını telefonda saklar, internet olmadan da açılır.
-const SURUM = "sayfa-sayfa-v98";
+const SURUM = "sayfa-sayfa-v99";
 const DOSYALAR = [
   "./",
   "index.html",
@@ -42,10 +42,6 @@ const DOSYALAR = [
   "yazi/literata-italic-latin.woff2",
   "yazi/literata-normal-latin-ext.woff2",
   "yazi/literata-normal-latin.woff2",
-  "yazi/lora-italic-latin-ext.woff2",
-  "yazi/lora-italic-latin.woff2",
-  "yazi/lora-normal-latin-ext.woff2",
-  "yazi/lora-normal-latin.woff2",
   "yazi/nunito-italic-latin-ext.woff2",
   "yazi/nunito-italic-latin.woff2",
   "yazi/nunito-normal-latin-ext.woff2",
