@@ -60,6 +60,8 @@ button{font:inherit;color:inherit}
 .bar{display:flex;align-items:center;gap:6px;padding:calc(6px + var(--st)) max(12px,var(--sr)) 6px max(12px,var(--sl));border-bottom:1px solid var(--rule);min-height:52px;background:var(--desk)}
 .brand{font-family:var(--f-ui);font-weight:700;font-size:22px;letter-spacing:.3px;white-space:nowrap;padding-left:4px}.brand i{font-style:normal;color:var(--hot)}.brand .bw b{font-weight:700;color:var(--hot)}
 .brand{display:flex;align-items:baseline;gap:12px;min-width:0}.brand .tagline{font:400 14px var(--f-ui);letter-spacing:.2px;color:var(--ink-soft);overflow:hidden;text-overflow:ellipsis}@media (max-width:400px){.brand{flex-direction:column;align-items:flex-start;gap:1px;line-height:1.1}.brand .tagline{font-size:12.5px;letter-spacing:0}}
+.fullTitle{position:fixed;z-index:60;left:12px;right:12px;padding:14px 16px;border-radius:14px;background:var(--desk);color:var(--ink);border:2px solid var(--rule);box-shadow:0 14px 30px -12px rgba(0,0,0,.55);font:600 18px/1.3 var(--f-display);text-transform:uppercase;letter-spacing:.03em;overflow-wrap:anywhere}
+.bar .title{cursor:pointer}
 .bar .title{flex:1;min-width:0;font-family:var(--f-display);font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .icon-btn{border:1px solid transparent;background:transparent;border-radius:10px;height:42px;min-width:42px;padding:0 10px;display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;color:var(--ink)}
 .icon-btn:hover{background:var(--desk-2)}
@@ -3057,6 +3059,15 @@ $("btnAm").addEventListener("click",()=>sizeBtn(-1));$("btnAp").addEventListener
 const panel=$("panel"),btnAa=$("btnAa");
 function openPanel(){panel.hidden=false;btnAa.setAttribute("aria-expanded","true");clearTimeout(uiTimer);syncPanel()}
 function closePanel(){panel.hidden=true;btnAa.setAttribute("aria-expanded","false")}
+// a tap on the book's name shows it whole (the bar cuts a long name short)
+{const tt=$("bookTitle");let box=null,tm=null;
+ const close=()=>{clearTimeout(tm);if(box){box.remove();box=null}};
+ tt.addEventListener("click",e=>{e.stopPropagation();if(box){close();return}
+  if(tt.scrollWidth<=tt.clientWidth+1)return;
+  box=el("div","fullTitle",tt.textContent);box.style.top=(tt.getBoundingClientRect().bottom+8)+"px";
+  box.addEventListener("click",close);document.body.append(box);tm=setTimeout(close,6000)});
+ document.addEventListener("pointerdown",e=>{if(box&&e.target!==tt&&!box.contains(e.target))close()},true);
+ $("btnLib").addEventListener("click",close)}
 const secSheet=$("secSheet");
 $("btnSec").addEventListener("click",async()=>{
   const list=$("secList");list.textContent="";secSheet.hidden=false;
