@@ -269,6 +269,14 @@ button{font:inherit;color:inherit}
 .app.pen:not(.ui) .tools{opacity:.8;padding:3px}
 .app.pen:not(.ui) .tools .swatches,.app.pen:not(.ui) .tools .tool[aria-pressed="false"]:not(.keep),.app.pen:not(.ui) .tools .ui-only{display:none!important}
 .tools .penonly{display:none}
+/* a tool is chosen: the panel folds into a thin tab on the right edge (tap it to open the panel again) */
+.app.pen.tmin .tools{right:0;border-radius:12px 0 0 12px;border-right:0;padding:4px 2px;gap:1px;opacity:.92;transform:translateY(-50%)}
+.app.pen.tmin .tools .tool{display:none!important}
+.app.pen.tmin .tools .tool[aria-pressed="true"]{display:flex!important;width:26px;height:30px;border-radius:9px}
+.app.pen.tmin .tools #toolUndo{display:flex!important;width:26px;height:26px}
+.app.pen.tmin .tools .swatches{display:none!important}
+.app.pen.tmin .tools .tool svg{width:17px;height:17px}
+
 @media (pointer:fine){.app.reading:not(.pen) .stage,.app.reading:not(.pen) .spage,.app.reading:not(.pen) .tcol{cursor:text}}
 .tools #toolEr{display:none}.app.freepen .tools #toolEr{display:flex}
 .ercur{position:fixed;z-index:14;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;border:2px solid rgba(60,60,60,.7);background:rgba(255,255,255,.35);pointer-events:none}
@@ -2290,19 +2298,22 @@ function textScrollEngine(){
 
 /* ============ pens ============ */
 const tools=$("tools"),swatches=$("swatches");
-function setTool(t,silent){tool=(t&&tool!==t)?t:null;app.classList.toggle("pen",!!tool);app.classList.toggle("freepen",tool==="pen"||tool==="er");if(erCur&&tool!=="er")erCur.hidden=true;
+function setTool(t,silent){tool=(t&&tool!==t)?t:null;app.classList.toggle("pen",!!tool);app.classList.toggle("tmin",!!tool);app.classList.toggle("freepen",tool==="pen"||tool==="er");if(erCur&&tool!=="er")erCur.hidden=true;
   for(const[id,k]of[["toolHl","hl"],["toolUl","ul"],["toolSt","st"],["toolPen","pen"],["toolEr","er"]])$(id).setAttribute("aria-pressed",String(tool===k));
   renderSwatches();hidePop();
   if(tool&&eng&&eng.kind!=="text")pageLines(eng.page).catch(()=>{})}
 function renderSwatches(){$("dotHl").style.background=colors.hl;$("dotUl").style.background=colors.ul;$("dotSt").style.background=colors.st;$("dotPen").style.background=colors.pen;
   swatches.textContent="";swatches.hidden=!TOOL_COLORS[tool];if(!TOOL_COLORS[tool])return;
   for(const c of TOOL_COLORS[tool]){const b=document.createElement("button");b.className="sw";b.style.background=c;b.setAttribute("aria-label","Renk");b.setAttribute("aria-pressed",String(colors[tool]===c));
-    b.addEventListener("click",()=>{colors[tool]=c;LS.set("renk:"+tool,c);renderSwatches()});swatches.append(b)}}
+    b.addEventListener("click",()=>{colors[tool]=c;LS.set("renk:"+tool,c);renderSwatches();app.classList.add("tmin")});swatches.append(b)}}
 $("toolHl").addEventListener("click",()=>setTool("hl"));
 $("toolUl").addEventListener("click",()=>setTool("ul"));
 $("toolSt").addEventListener("click",()=>setTool("st"));
 $("toolPen").addEventListener("click",()=>setTool("pen"));
 $("toolEr").addEventListener("click",()=>setTool("er"));
+// folded panel: a tap on the tab opens it; a tap anywhere else folds it again
+$("tools").addEventListener("click",e=>{if(!app.classList.contains("tmin")||e.target.closest("#toolUndo"))return;e.preventDefault();e.stopPropagation();app.classList.remove("tmin")},true);
+document.addEventListener("pointerdown",e=>{if(tool&&!app.classList.contains("tmin")&&!e.target.closest("#tools,#pop,.bar,.panel,.veil2,.toast,#noteChip"))app.classList.add("tmin")},true);   // only a tap on the bare page folds it; the save box ("Notlara işle / Sil") and other boxes do not
 // free drawing belongs to the printed page, so it is offered only while the page itself is shown
 function syncPenTool(){$("toolPen").hidden=!eng}
 $("toolNotes").addEventListener("click",()=>openNotes("notes"));
