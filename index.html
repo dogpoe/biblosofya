@@ -1783,9 +1783,24 @@ function markContents(ps){
   for(let i=k+1;i<e;i++)ps[i].c="toc";
   if(e-k>1)ps[k].toc=e-1;   // marks where the list ends
 }
+// contents lines with dot leaders ("Yağmurdaki Kedi ..... 103"): find each title in the text, using the printed number only to choose between look-alikes
+function leaderOutline(ps){
+  const ent=[];ps.forEach((p,i)=>{if(p.c!=="toc")return;const m=p.t.match(/^(.{2,80}?)\s+—\s+(\d{1,4})$/);if(m)ent.push({t:m[1].trim(),n:+m[2],i})});
+  if(ent.length<4)return null;
+  const last=ent[ent.length-1].i;
+  const cands=ent.map(e=>{const key=nrmH(e.t);if(key.length<4)return[];const c=[];for(let i=last+1;i<ps.length;i++){const q=ps[i];if(q.c==="img"||q.c==="fn"||q.c==="toc")continue;if(!/^[«"“‘']/.test(q.t)&&nrmH(q.t).startsWith(key))c.push(i)}return c});
+  const offs=[];ent.forEach((e,x)=>{if(cands[x].length===1)offs.push(ps[cands[x][0]].p-e.n)});
+  offs.sort((a,b)=>a-b);const off=offs.length?offs[offs.length>>1]:0;
+  const out=[];let from=last+1;
+  ent.forEach((e,x)=>{const c=cands[x].filter(i=>i>=from);if(!c.length)return;
+    let best=c[0],bd=1e9;for(const i of c){const d=Math.abs(ps[i].p-(e.n+off));if(d<bd){bd=d;best=i}}
+    const nm=e.t.match(/^(\d+(?:\.\d+)*)\.?\s/);out.push({t:e.t,i:best,p:ps[best].p,lv:nm&&nm[1].split(".").length>2?1:0});from=best+1});
+  return out.length>=Math.max(3,ent.length*.6)?out:null;
+}
 // the document's sections: [{t, i (para index), p (pdf page), lv}]
 function buildOutline(ps){
   let heads=[];ps.forEach((p,i)=>{if(p.c==="h"&&p.t.length<140&&nrmH(p.t).length>=3)heads.push({t:p.t,i,p:p.p,lv:0})});
+  const leader=leaderOutline(ps);if(leader)return leader;
   const k=ps.findIndex(p=>p.toc);
   // the plain list of headings: no captions, no cover page, "… BÖLÜM" joined with the title under it
   const plain=()=>{let h=heads.filter(x=>!/^(kaynak|şekil|tablo|figure|table|grafik|resim|source)\b/i.test(x.t)&&!(x.t.length>25&&/\.$/.test(x.t))&&x.t.length<=90);
