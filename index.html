@@ -107,7 +107,8 @@ button{font:inherit;color:inherit}
 .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--rule);font-weight:500}
 .btn.small{padding:8px 12px;font-size:14px}
 .btn.danger{background:var(--danger);color:#fff}
-.pick{display:flex}
+.pick{display:flex;gap:10px;flex-wrap:wrap}
+@media (max-width:560px){.pick .btn{flex:1 1 140px;min-width:0;justify-content:center;text-align:center;line-height:1.2;padding-left:10px;padding-right:10px}.pick .btn svg{flex:none}}
 .pick .btn{display:inline-flex;align-items:center;gap:8px;padding:12px 20px;font-size:16px}
 .pick svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round}
 .case.dropto{outline:2px dashed var(--hot);outline-offset:4px;border-radius:8px;background:color-mix(in srgb,var(--hot) 6%,transparent)}
@@ -115,6 +116,28 @@ button{font:inherit;color:inherit}
 .library.over .case{outline:3px dashed var(--accent);outline-offset:4px}
 .install{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:14px 16px;border-radius:12px;border:1px solid var(--rule)}
 .install p{margin:0;flex:1 1 220px;min-width:0}
+#bkPencere[hidden]{display:none}
+.backup{display:flex;flex-direction:column;gap:10px;width:min(480px,100%);max-height:calc(100dvh - 32px);overflow:auto}
+.backup h2,.backup p{margin:0}
+.backup p{font-size:14px;line-height:1.45}
+.backup .bkson{font-size:12.5px;color:var(--ink-soft)}
+.bkact{display:flex;gap:8px;flex-wrap:wrap}
+.bksec{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:12px;border:1px solid var(--rule);border-radius:12px;background:var(--desk)}
+.bksec h3{margin:0;font:600 16px var(--f-display)}
+.bksec h3 small{display:block;margin-top:2px;font:500 13px/1.3 system-ui;letter-spacing:0;text-transform:none;color:var(--ink-soft)}
+#btnYedek{background:var(--desk-2)}
+.bksec p{margin:0}
+#btnUyari{flex:none;align-self:center;width:48px;height:48px;color:var(--hot);border:2px solid var(--rule);border-radius:14px;background:var(--desk-2)}
+@media (max-width:400px){#libHead{flex-wrap:wrap;row-gap:8px}}   /* a narrow phone: "Raflar / Raf / Liste" goes under the title instead of off the screen */
+.bktekrar{display:flex;gap:10px;align-items:center;margin-top:14px;font-size:14px;cursor:pointer}
+.bktekrar input{width:20px;height:20px;flex:none;accent-color:var(--hot)}
+.sheet.bkuyari{max-height:calc(100dvh - 32px);overflow:auto}
+.bkuyari ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:11px}
+.bkuyari li b{display:block;font-size:15px}
+.bkuyari li span{display:block;font-size:13.5px;line-height:1.45;color:var(--ink-soft)}
+.bkstrip{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:12px 14px;border:2px solid var(--hot);border-radius:14px;background:var(--desk-2)}
+.bkstrip[hidden]{display:none}
+.bkstrip p{margin:0;flex:1 1 190px;min-width:0;font-size:14px;line-height:1.4}
 .shelf-h{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);margin:0 0 10px;font-weight:600}
 .shelf-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px}
 .shelf-head .shelf-h{margin:0}
@@ -510,6 +533,25 @@ button{font:inherit;color:inherit}
     </div>
   </div>
 
+  <div class="veil2" id="bkPencere" hidden>
+      <section class="backup sheet" role="dialog" aria-modal="true" aria-label="Kütüphaneyi kaydet / Yedek al">
+        <h2 class="shelf-h">Kütüphaneyi kaydet / Yedek al</h2>
+        <p>Kütüphanen yalnız bu cihazda durur. Tarayıcı verisi silinirse ya da telefon değişirse yedek dosyasından geri getirebilirsin.</p>
+        <div class="bksec">
+          <h3>Kütüphaneyi kaydet <small id="bkKucuk"></small></h3>
+          <p>Profil, raflar, notlar, çizgiler ve okuma yüzdesi. <b>Kitapların dosyaları yok.</b> Her oturum sonunda al.</p>
+          <button class="btn small" id="btnBackup">Kütüphaneyi kaydet</button>
+        </div>
+        <div class="bksec">
+          <h3>Kitaplarla tam yedek <small id="bkBuyuk"></small></h3>
+          <p>Yukarıdakilerin hepsi ve <b>kitapların dosyaları da.</b> Yer kaplar. Arada bir ve cihaz değiştirmeden önce al.</p>
+          <button class="btn small ghost" id="btnFull2">Kitaplarla tam yedek al</button>
+        </div>
+        <p class="bkson" id="bkSon"></p>
+        <div class="bkact"><button class="btn small ghost" id="btnRestore">Yedek dosyasını yükle</button><button class="btn small ghost" id="bkKapat">Kapat</button></div>
+        <input type="file" id="bkFile" hidden>
+      </section>
+  </div>
   <main class="library" id="library">
     <div class="lib-inner">
       <div class="hero" id="hero"></div>
@@ -517,9 +559,12 @@ button{font:inherit;color:inherit}
         <p id="installText">BibloSofya'yı ana ekrana ekle; simgesinden tam ekran açılsın.</p>
         <button class="btn" id="btnInstall" hidden>Uygulamayı yükle</button>
       </div>
+      <div class="bkstrip" id="bkStrip" hidden><p>Daha önce yedek aldıysan kütüphaneni geri getirebilirsin.</p><button class="btn small" id="bkStripB">Yedek dosyasını yükle</button></div>
       <div class="pick">
         <button class="btn" id="btnPick"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Kitap / belge ekle</button>
-        <input type="file" id="file" accept=".pdf,.epub,.docx,.odt,.txt,.cbz,.cbr,.booker,application/vnd.comicbook+zip,application/vnd.comicbook-rar,application/x-cbz,application/x-cbr,application/x-rar-compressed,application/vnd.rar,application/zip,application/octet-stream,application/pdf,application/epub+zip,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.oasis.opendocument.text,text/plain" hidden>
+        <input type="file" id="file" multiple accept=".pdf,.epub,.docx,.odt,.txt,.cbz,.cbr,.booker,application/vnd.comicbook+zip,application/vnd.comicbook-rar,application/x-cbz,application/x-cbr,application/x-rar-compressed,application/vnd.rar,application/zip,application/octet-stream,application/pdf,application/epub+zip,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.oasis.opendocument.text,text/plain" hidden>
+        <button class="btn ghost" id="btnYedek"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Kütüphaneyi kaydet / Yedek al</button>
+        <button class="icon-btn" id="btnUyari" aria-label="Önemli uyarı" title="Önemli uyarı"><svg viewBox="0 0 24 24"><path d="M12 3.5 2.5 20h19L12 3.5z"/><path d="M12 10v4.5M12 17.4v.2"/></svg></button>
       </div>
       <section>
         <div class="shelf-head" id="libHead">
@@ -689,7 +734,7 @@ addEventListener("appinstalled",()=>{$("installBox").hidden=true;toast("BibloSof
 if(!standalone&&/iphone|ipad|ipod/i.test(navigator.userAgent)){$("installBox").hidden=false;$("installText").textContent="iPhone'da: Safari'de Paylaş düğmesine dokun, sonra \"Ana Ekrana Ekle\".";}
 
 /* storage: books (PDFs) and ekler (marks and notes) live in IndexedDB on this device */
-const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}if(k==="raflar"||k==="sahip")bkDegisti()}};
 let idb=null;
 function openIDB(){return new Promise(res=>{try{const r=indexedDB.open("sayfa-sayfa",3);
   r.onupgradeneeded=()=>{const db=r.result;for(const n of["books","ekler","raf"])if(!db.objectStoreNames.contains(n))db.createObjectStore(n,{keyPath:"key"})};
@@ -697,6 +742,8 @@ function openIDB(){return new Promise(res=>{try{const r=indexedDB.open("sayfa-sa
 function tx(store,mode,fn){return new Promise((res,rej)=>{if(!idb)return res(null);try{const t=idb.transaction(store,mode);const r=fn(t.objectStore(store));t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error)}catch(e){rej(e)}})}
 const store=name=>({all:()=>tx(name,"readonly",s=>s.getAll()).then(r=>r||[]).catch(()=>[]),get:k=>tx(name,"readonly",s=>s.get(k)).catch(()=>null),put:b=>tx(name,"readwrite",s=>s.put(b)).catch(()=>null),del:k=>tx(name,"readwrite",s=>s.delete(k)).catch(()=>null)});
 const books=store("books"),ekler=store("ekler"),metas=store("raf");
+for(const n of["put","del"]){const f=books[n];books[n]=v=>{try{localStorage.removeItem("boyut:"+(typeof v==="string"?v:v.key))}catch{}return f(v)}}
+for(const n of["put","del"]){const f=metas[n];metas[n]=v=>{bkDegisti();return f(v)}}
 // the shelf reads only these small records; a PDF is loaded when its book is opened
 const META_KEYS=["key","kind","name","pages","addedAt","color","ph","ar","userColor","rating","feel","finishedAt","state","shelf"];
 function metaOf(r){const m={};for(const k of META_KEYS)if(r[k]!==undefined)m[k]=r[k];return m}
@@ -767,7 +814,7 @@ const TOOL_COLORS={hl:HL_COLORS,ul:UL_COLORS,st:UL_COLORS,pen:NOTE_COLORS};
 /* marks and notes of the open book */
 let ek=null;   // {key, marks:[...], notes:[{id,text,strokes}]}
 let ekTimer=null;
-function saveEk(){clearTimeout(ekTimer);ekTimer=setTimeout(flushEk,250)}
+function saveEk(){bkDegisti();clearTimeout(ekTimer);ekTimer=setTimeout(flushEk,250)}
 function flushEk(){clearTimeout(ekTimer);ekTimer=null;if(ek)ekler.put(ek)}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"&&ekTimer)flushEk()});
 
@@ -827,7 +874,7 @@ const SHELF_MAX=99;
 async function shelfCount(id){const mine=myShelves();return(await metas.all()).filter(b=>(mine.some(x=>x.id===b.shelf)?b.shelf:"genel")===id).length}
 async function shelfRoom(id,key){if(id==="genel")return true;const mine=myShelves(),m=key&&await metas.get(key);if(m&&(mine.some(x=>x.id===m.shelf)?m.shelf:"genel")===id)return true;if(await shelfCount(id)<SHELF_MAX)return true;toast("“"+shelfById(id).name+"” rafı dolu: en fazla "+SHELF_MAX+" belge. Önce birkaç kitabı başka rafa taşı.");return false}
 async function setShelf(b,id){if(!await shelfRoom(id,b.key))return;const m=(await metas.get(b.key))||metaOf(b);if(id==="genel")delete m.shelf;else m.shelf=id;await metas.put(m);toast("“"+shelfById(id).name+"” rafına kondu.")}
-function progressText(b,L){const st=stateOf(b);if(st==="bitti")return"Bitti"+(b.rating?" · "+fmtRate(b.rating):"");
+function progressText(b,L){if(b.yok)return"Dosya yok";const st=stateOf(b);if(st==="bitti")return"Bitti"+(b.rating?" · "+fmtRate(b.rating):"");
   return(!L.started?"Yeni":"%"+L.pct)+(b.rating?" · "+fmtRate(b.rating):"")}
 // shelf order the reader chose; books not in it yet come first, newest first
 function ordered(list){const order=LS.get("rafsira",[]);const pos=new Map(order.map((k,i)=>[k,i]));
@@ -1008,7 +1055,9 @@ function foldable(sec,h,id,name,searching){const shut=()=>LS.get("listekapali",[
   h.addEventListener("click",e=>{const t=e.target.closest("h3");if(t&&t.scrollWidth>t.clientWidth+1)return;const c=!sec.classList.contains("shut");LS.set("listekapali",c?shut().filter(x=>x!==id).concat(id):shut().filter(x=>x!==id));show(c)});h.append(b)}
 function listOf(list){const c=el("div","blist");for(const b of list)c.append(rowEl(b));return c}
 async function renderShelf(){const view0=libView==="liste";
-  const all=ordered((await metas.all()).map(b=>({...b,pos:localPos(b.key)})));
+  bkSerit();
+  const dolu=idb?new Set(await tx("books","readonly",s=>s.getAllKeys())):null;
+  const all=ordered((await metas.all()).map(b=>({...b,pos:localPos(b.key),yok:!!dolu&&!dolu.has(b.key)})));
   for(const b of document.querySelectorAll("[data-lib]"))b.setAttribute("aria-pressed",String(b.dataset.lib===libView));
   shelf.textContent="";ask.hidden=true;
   const search=$("libSearch");search.hidden=!(libGroup||libView==="liste")||!all.length;
@@ -1133,10 +1182,11 @@ renderHero();
 
 const fileIn=$("file"),drop=$("library");
 $("btnPick").addEventListener("click",()=>fileIn.click());
-fileIn.addEventListener("change",()=>{if(fileIn.files[0])addFile(fileIn.files[0]);fileIn.value=""});
+async function addFiles(list){for(const f of list)await addFile(f)}
+fileIn.addEventListener("change",()=>{const l=[...fileIn.files];fileIn.value="";addFiles(l)});
 drop.addEventListener("dragover",e=>{e.preventDefault();drop.classList.add("over")});
 drop.addEventListener("dragleave",e=>{if(e.target===drop)drop.classList.remove("over")});
-drop.addEventListener("drop",e=>{e.preventDefault();drop.classList.remove("over");const f=e.dataTransfer.files[0];if(f)addFile(f)});
+drop.addEventListener("drop",e=>{e.preventDefault();drop.classList.remove("over");addFiles([...e.dataTransfer.files])});
 const loadDoc=buf=>pdfjs.getDocument({data:buf.slice(0),isEvalSupported:false}).promise;
 /* EPUB, Word (.docx), OpenDocument (.odt) and plain text: read into paragraphs, shown in our typefaces */
 async function unzip(buf){const dv=new DataView(buf),u8=new Uint8Array(buf),td=new TextDecoder();
@@ -1274,7 +1324,7 @@ async function detectPic(doc,key){const k="resim:"+key;let v=LS.get(k,null);if(v
 async function openBook(key,pre){
   let rec=pre&&pre.rec,doc=pre&&pre.doc;
   if(!rec)rec=await books.get(key);
-  if(!rec){toast("Kitap bu cihazda bulunamadı. PDF'i yeniden ekle.");renderShelf();return}
+  if(!rec){toast("Bu kitabın dosyası yok. “Kitap / belge ekle” ile asıl dosyasını seç; notların yerine gelir.");renderShelf();return}
   const isPdf=!rec.kind||rec.kind==="pdf";
   if(isPdf)try{if(!doc)doc=await loadDoc(rec.data)}catch{toast("PDF açılamadı.");return}
   if(cur&&cur.doc!==doc){try{cur.doc.destroy()}catch{}}
@@ -2457,7 +2507,7 @@ const TYPE_TR={hl:"Fosforlu",ul:"Altı çizili",st:"Üstü çizili",pen:"Kalemle
 const sortedMarks=()=>ek.marks.slice().sort((a,b)=>(a.p-b.p)||((a.at||0)-(b.at||0)));
 // hand a file to the phone's share sheet (WhatsApp, e-posta…); otherwise save it
 // preparing and sending are two steps: phones open the share sheet only right after a tap
-const fmtSize=n=>n>1048576?(n/1048576).toFixed(1).replace(".",",")+" MB":Math.max(1,Math.round(n/1024))+" KB";
+const fmtSize=n=>n>=1073741824?(n/1073741824).toFixed(1).replace(".",",")+" GB":n>1048576?(n/1048576).toFixed(1).replace(".",",")+" MB":Math.max(1,Math.round(n/1024))+" KB";
 function sendSheet(state,o){const d=$("send"),body=$("sendBody"),act=$("sendAct");body.textContent="";act.textContent="";d.hidden=false;
   const btn=(cls,txt,fn)=>{const x=document.createElement("button");x.className="btn "+cls;x.textContent=txt;x.addEventListener("click",fn);act.append(x)};
   if(state==="choose"){$("sendTitle").textContent="Paylaş";
@@ -2478,10 +2528,11 @@ function sendSheet(state,o){const d=$("send"),body=$("sendBody"),act=$("sendAct"
   if(state==="ready"){$("sendTitle").textContent="Dosya hazır";const p=document.createElement("p");p.innerHTML="<b></b><br><span></span>";p.firstChild.textContent=o.name;p.lastChild.textContent=fmtSize(o.blob.size);body.append(p);
     const file=new File([o.blob],o.name,{type:o.mime});const canShare=!!(navigator.canShare&&(()=>{try{return navigator.canShare({files:[file]})}catch{return false}})());
     btn("ghost","Kapat",()=>{d.hidden=true});btn(canShare?"ghost":"","İndir",()=>{save(o);d.hidden=true});
-    if(canShare)btn("","Gönder",async()=>{try{await navigator.share({files:[file],title:o.name});d.hidden=true}catch(e){if(!e||e.name!=="AbortError"){save(o);d.hidden=true}}});return}
+    if(canShare)btn("","Gönder",async()=>{try{await navigator.share({files:[file],title:o.name});if(o.done)o.done();d.hidden=true}catch(e){if(!e||e.name!=="AbortError"){save(o);d.hidden=true}}});return}
   if(state==="error"){$("sendTitle").textContent=o&&o.title||"Hazırlanamadı";const p=document.createElement("p");p.textContent=o&&o.msg||"Dosya hazırlanamadı.";body.append(p);btn("","Kapat",()=>{d.hidden=true})}}
 function save(o){const a=document.createElement("a");a.href=URL.createObjectURL(o.blob);a.download=o.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
-  toast("İndirildi. WhatsApp ya da e-postada ataç → Belge ile gönderebilirsin.")}
+  if(o.done)o.done();
+  toast(o.msg||"İndirildi. WhatsApp ya da e-postada ataç → Belge ile gönderebilirsin.")}
 async function deliver(blob,name,mime){sendSheet("ready",{blob,name,mime})}
 let exporting=false;
 async function runExport(fn,msg){if(exporting||!cur)return;exporting=true;sendSheet("busy",{msg});
@@ -3106,7 +3157,139 @@ let tt=null;function toast(m,act){const t=$("toast");t.textContent=m;t.hidden=fa
   if(act){const b=document.createElement("button");b.textContent=act.label;b.addEventListener("click",()=>{t.hidden=true;act.fn()});t.append(b)}
   tt=setTimeout(()=>t.hidden=true,act?6000:3200)}
 
-(async()=>{await openIDB();await migrateMeta();await renderShelf()})();   // the app always opens on the shelf; a book opens where it was left
+/* ============ backup: the whole library in one file, and back ============ */
+// file: a first line, then records of [4 bytes header length][header JSON][binary parts]; the last record says how many came before
+const BK_BAS="BIBLOSOFYA-YEDEK-1\n";
+const BK_AYAR=["mod","punto","kenar","tema","ton","gece","yazitipi","yuz","okuma","boy","boyorj","yatay","yatayresim","sayfagenis","kitaplikgorunum","bitensira","kitapliksirasi","ozelrenk","raflar","rafsira","sahip","listekapali","notrenk","silgiboy"];
+const bkAyarMi=k=>BK_AYAR.includes(k)||/^(pos|renk|kirpkutu|notsayfa|resim):/.test(k);
+function bkPaketle(v,bins){
+  if(v instanceof ArrayBuffer){bins.push({t:"ab",d:v});return{$bin:bins.length-1}}
+  if(ArrayBuffer.isView(v)){bins.push({t:"u8",d:new Uint8Array(v.buffer,v.byteOffset,v.byteLength)});return{$bin:bins.length-1}}
+  if(v instanceof Blob){bins.push({t:"blob",d:v,m:v.type});return{$bin:bins.length-1}}
+  if(Array.isArray(v))return v.map(x=>bkPaketle(x,bins));
+  if(v&&typeof v==="object"){const o={};for(const k in v)o[k]=bkPaketle(v[k],bins);return o}
+  return v}
+function bkAc(v,bins){
+  if(Array.isArray(v))return v.map(x=>bkAc(x,bins));
+  if(v&&typeof v==="object"){if(typeof v.$bin==="number")return bins[v.$bin];const o={};for(const k in v)o[k]=bkAc(v[k],bins);return o}
+  return v}
+function bkKayit(s,v){const bins=[],pv=bkPaketle(v,bins);
+  const h=new TextEncoder().encode(JSON.stringify({s,v:pv,bins:bins.map(b=>({t:b.t,m:b.m,n:b.d instanceof Blob?b.d.size:b.d.byteLength}))}));
+  const n=new Uint8Array(4);new DataView(n.buffer).setUint32(0,h.length,true);return new Blob([n,h,...bins.map(b=>b.d)])}
+async function bkOlustur(tam){if(!idb)throw new Error("depo yok");if(ekTimer)flushEk();
+  const parts=[BK_BAS];let say=0,kitap=0;
+  const ayar={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(bkAyarMi(k))ayar[k]=localStorage.getItem(k)}
+  parts.push(bkKayit("ls",ayar));say++;
+  for(const ad of(tam?["books","raf","ekler"]:["raf","ekler"])){for(const key of await tx(ad,"readonly",s=>s.getAllKeys())){const v=await tx(ad,"readonly",s=>s.get(key));if(v){parts.push(bkKayit(ad,v));say++;if(ad===(tam?"books":"raf"))kitap++}}}
+  parts.push(bkKayit("end",{say,kitap,tam:!!tam,tarih:Date.now()}));
+  return{blob:new Blob(parts,{type:"application/octet-stream"}),kitap}}
+// walk the records; the binary parts are read only when asked for
+async function bkGez(f,fn){const bas=new TextEncoder().encode(BK_BAS).length;
+  if(await f.slice(0,bas).text()!==BK_BAS)throw new Error("yedek değil");
+  let at=bas,say=0;
+  while(at+4<=f.size){const n=new DataView(await f.slice(at,at+4).arrayBuffer()).getUint32(0,true);at+=4;
+    if(at+n>f.size)break;const h=JSON.parse(await f.slice(at,at+n).text());at+=n;
+    const yer=[];for(const b of h.bins){yer.push([at,b]);at+=b.n}
+    if(at>f.size)break;
+    if(h.s==="end"){if(h.v.say!==say||at!==f.size)break;return h.v}
+    say++;if(fn)await fn(h.s,h.v,async()=>{const out=[];for(const[a,b]of yer){const d=await f.slice(a,a+b.n).arrayBuffer();out.push(b.t==="ab"?d:b.t==="u8"?new Uint8Array(d):new Blob([d],{type:b.m||""}))}return out})}
+  throw new Error("yedek eksik")}
+// like store.put, but a failure (for example a full phone) is reported instead of passed over
+const bkYaz=(ad,v)=>new Promise((res,rej)=>{const t=idb.transaction(ad,"readwrite");t.objectStore(ad).put(v);t.oncomplete=()=>res();t.onerror=t.onabort=()=>rej(t.error)});
+// nothing on this device is removed: missing books are added, marks and notes are joined, shelves are joined
+async function bkYukle(f){let yeni=0,vardi=0;
+  await bkGez(f,async(s,v,oku)=>{
+    if(s==="ls"){for(const k in v){if(!bkAyarMi(k)||typeof v[k]!=="string")continue;
+        if(k==="raflar"){const gelen=JSON.parse(v[k])||[];LS.set(k,gelen.concat(myShelves().filter(x=>!gelen.some(g=>g.id===x.id))));continue}
+        if(k.startsWith("pos:")){const eski=LS.get(k,null),g=JSON.parse(v[k]);if(eski&&(eski.updatedAt||0)>(g.updatedAt||0))continue}
+        localStorage.setItem(k,v[k])}
+      return}
+    if(!["books","raf","ekler"].includes(s)||!v||typeof v.key!=="string")return;
+    const var_=await tx(s,"readonly",st=>st.get(v.key));
+    if(s==="books"){if(var_){vardi++;return}await bkYaz(s,bkAc(v,await oku()));yeni++;return}
+    const r=bkAc(v,await oku());
+    if(s==="ekler"&&var_){for(const alan of["marks","notes"]){const l=var_[alan]||[],have=new Set(l.map(x=>x.id));for(const x of r[alan]||[])if(!have.has(x.id))l.push(x);r[alan]=l}}
+    await bkYaz(s,r)});
+  const dolu=new Set(await tx("books","readonly",s=>s.getAllKeys())||[]);
+  return{yeni,vardi,eksik:(await metas.all()).filter(m=>!dolu.has(m.key)).length}}
+// the backup is behind when a book, shelf, note or the profile changed after it
+let bkSiraT=null,bkDolu=false;
+const bkGeride=()=>{const son=LS.get("yedekson",0);return bkDolu&&(!son||son<LS.get("degisti",0))};
+function bkDegisti(){LS.set("degisti",Date.now());clearTimeout(bkSiraT);bkSiraT=setTimeout(bkSerit,200)}
+// the strip above "add book": an empty library offers to bring a backup back, a changed one offers to save it
+async function bkSerit(){const box=$("bkStrip");if(!idb){box.hidden=true;return}
+  const hepsi=await metas.all(),bos=!hepsi.length;bkDolu=!bos;bkBoyut(hepsi);
+  box.hidden=!bos}
+$("bkStripB").addEventListener("click",()=>$("btnRestore").click());
+// shown at every opening until "do not show again" is ticked; the warning button beside "save library" opens it any time
+function bkUyari(){if(document.querySelector(".bkilk"))return;const ov=el("div","veil2 bkilk"),sh=el("div","sheet");sh.setAttribute("role","dialog");sh.setAttribute("aria-modal","true");ov.append(sh);
+  sh.classList.add("bkuyari");sh.append(el("h3","","Dikkat!"));const ol=el("ol","");
+  for(const[bas,metin]of[
+    ["Tarayıcı verisini silersen","“Çerezler ve site verileri”ni silersen kitapların, rafların, notların ve profilin de silinir."],
+    ["Cihaz değiştirirsen","Kütüphanen yeni cihaza kendiliğinden taşınmaz. Yedek dosyanı yeni cihaza götürüp “Yedek dosyasını yükle”ye bas ve en son aldığın dosyayı seç."],
+    ["Kütüphaneyi kaydet (küçük dosya)","Her oturum sonunda “Kütüphaneyi kaydet”e, sonra “İndir”e bas. Profilin, raf sistemin (renkler, kitap sırası, adlandırmalar, okuma yüzdesi) ve notların kaydedilir. Kitap ve belgelerin dosyaları bu kayıtta yoktur."],
+    ["Kitaplarla tam yedek (büyük dosya)","Kitapların dosyaları da kaydedilir. Yer kaplar; arada bir ve cihaz değiştirmeden önce al, eskisini sil. Bu şekilde kayıt aldığında, cihaza indirdiğin belgeleri silebilirsin. Kopyaları yedekte mevcut."],
+    ["Asıl belgelerini sakla","Eklediğin belgenin bir kopyası uygulamada durur; asıl dosyayı silsen de burada okunur. Ama uygulama verisi silinirse ve tam yedeğin yoksa, asıl dosya olmadan o kitap geri gelmez."],
+    ["Kitap adı","Burada adı değiştirirsen cihazındaki dosyanın adı değişmez."]]){
+    const li=el("li","");li.append(el("b","",bas),el("span","",metin));ol.append(li)}
+  sh.append(ol);
+  const tk=el("label","bktekrar"),kutu=document.createElement("input");kutu.type="checkbox";kutu.checked=!!LS.get("uyarigizle",false);
+  tk.append(kutu,document.createTextNode("Bu uyarıyı tekrar gösterme"));sh.append(tk);
+  const a=el("div","eact"),kapat=()=>{LS.set("uyarigizle",kutu.checked);ov.remove()};
+  const g=el("button","btn ghost","Yedek dosyasını yükle");g.addEventListener("click",()=>{kapat();$("btnRestore").click()});
+  const t=el("button","btn","Anladım");t.addEventListener("click",kapat);
+  a.style.flexWrap="wrap";a.append(g,t);sh.append(a);document.body.append(ov)}
+// a short window with a "back up" button
+function bkSor(baslik,metin,vazgec){if(document.querySelector(".bksor"))return;const ov=el("div","veil2 bksor"),sh=el("div","sheet");sh.setAttribute("role","dialog");sh.setAttribute("aria-modal","true");ov.append(sh);
+  sh.append(el("h3","",baslik),el("p","",metin));const a=el("div","eact");
+  const k=el("button","btn ghost",vazgec);k.addEventListener("click",()=>ov.remove());
+  const y=el("button","btn","Kütüphaneyi kaydet");y.addEventListener("click",()=>{ov.remove();$("btnBackup").click()});
+  a.append(k,y);sh.append(a);document.body.append(ov)}
+const bkDokunmatik=()=>matchMedia("(pointer:coarse)").matches;
+// computer: on closing with changes not backed up, the browser asks first (its own wording);
+// if the reader stays, our window offers the backup. Phones do not allow this.
+addEventListener("beforeunload",e=>{if(bkDokunmatik()||!bkGeride())return;e.preventDefault();e.returnValue="";
+  setTimeout(()=>bkSor("Çıkmadan kütüphane kaydedilsin mi?","Son değişikliklerin henüz yedeklenmedi.","Şimdi değil"),600)});
+// how big a full backup would be; each book is measured once and remembered
+let bkOlcu=0;
+async function bkBoyut(hepsi){const sira=++bkOlcu;let kucuk=0,buyuk=0,kitap=0;
+  const var_=new Set(await tx("books","readonly",s=>s.getAllKeys())||[]);
+  for(const m of hepsi){kucuk+=bkKayit("raf",m).size;if(!var_.has(m.key))continue;let n=LS.get("boyut:"+m.key,null);
+    if(n==null){const rec=await books.get(m.key);if(sira!==bkOlcu)return;if(!rec)continue;n=bkKayit("books",rec).size;LS.set("boyut:"+m.key,n)}
+    buyuk+=n;kitap++}
+  for(const e of await ekler.all())kucuk+=bkKayit("ekler",e).size;
+  const ayar={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(bkAyarMi(k))ayar[k]=localStorage.getItem(k)}
+  kucuk+=bkKayit("ls",ayar).size;
+  if(sira!==bkOlcu)return;const boy=fmtSize;
+  $("bkKucuk").textContent=hepsi.length?"yaklaşık "+boy(kucuk):"";
+  $("bkBuyuk").textContent=hepsi.length?"yaklaşık "+boy(kucuk+buyuk)+" · "+kitap+" kitap":""}
+const bkGun=t=>new Date(t).toLocaleDateString("tr-TR",{day:"numeric",month:"long",year:"numeric"});
+function bkDurum(){const t=LS.get("yedekson",0),tt=LS.get("yedektam",0);$("bkSon").textContent=(t?"Son kayıt: "+bkGun(t):"Henüz kayıt almadın.")+(tt?" · Son tam yedek: "+bkGun(tt):" · Tam yedek yok.");bkSerit()}
+async function bkAl(tam){sendSheet("busy",{msg:tam?"Kitapların da yedek dosyasına konuyor. Büyük kütüphanede biraz sürebilir.":"Kütüphane kaydı hazırlanıyor."});
+  try{const{blob,kitap}=await bkOlustur(tam);const d=new Date(),iki=n=>String(n).padStart(2,"0");
+    sendSheet("ready",{blob,name:"BibloSofya-"+(tam?"tam-yedek-":"kutuphane-")+d.getFullYear()+"-"+iki(d.getMonth()+1)+"-"+iki(d.getDate())+".bibloyedek",mime:"application/octet-stream",
+      msg:(tam?"Tam yedek indirildi ("+kitap+" kitap, dosyalarıyla).":"Kütüphane kaydı indirildi (kitap dosyaları hariç).")+" “İndirilenler” klasöründe bulursun.",done:()=>{LS.set("yedekson",Date.now());if(tam)LS.set("yedektam",Date.now());bkDurum()}})}
+  catch{sendSheet("error",{title:"Kaydedilemedi",msg:"Dosya hazırlanamadı. Cihazda boş yer olduğunu kontrol edip yeniden dene."})}}
+const bkPencere=$("bkPencere"),bkKapa=()=>{bkPencere.hidden=true};
+$("btnYedek").addEventListener("click",()=>{bkDurum();bkPencere.hidden=false});
+$("bkKapat").addEventListener("click",bkKapa);
+$("btnUyari").addEventListener("click",bkUyari);
+bkPencere.addEventListener("pointerdown",e=>{if(e.target===bkPencere)bkKapa()});
+$("btnBackup").addEventListener("click",()=>{bkKapa();bkAl(false)});
+$("btnFull2").addEventListener("click",()=>{bkKapa();bkAl(true)});
+$("btnRestore").addEventListener("click",()=>$("bkFile").click());
+$("bkFile").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f||!idb)return;bkKapa();
+  let son;try{son=await bkGez(f)}catch{sendSheet("error",{title:"Yüklenemedi",msg:"Bu dosya bir BibloSofya yedeği değil ya da yarım kalmış. Kütüphanende hiçbir şey değişmedi."});return}
+  if(!confirm(bkGun(son.tarih)+(son.tam?" tarihli tam yedekte "+son.kitap+" kitap, dosyalarıyla birlikte var.":" tarihli kütüphane kaydında "+son.kitap+" kitabın bilgisi var; kitap dosyaları yok.")+" Yüklensin mi?\n\nBu cihazdaki kitaplar silinmez. Profil, raflar ve ayarlar dosyadaki gibi olur."))return;
+  sendSheet("busy",{msg:"Yedek yükleniyor, uygulamayı kapatma."});
+  try{const r=await bkYukle(f);LS.set("yedekson",Date.now());LS.set("degisti",0);try{sessionStorage.setItem("yedekbitti",r.eksik?"Kütüphanen geri geldi. "+r.eksik+" kitabın dosyası yok: “Kitap / belge ekle” ile asıl dosyalarını seç.":r.yeni+" kitap geri yüklendi."+(r.vardi?" "+r.vardi+" kitap zaten vardı.":""))}catch{}location.reload()}
+  catch{sendSheet("error",{title:"Yükleme yarım kaldı",msg:"Telefonda yer kalmamış olabilir. Yer açıp aynı dosyayı yeniden yükle; kitaplar iki kez eklenmez."})}});
+// after opening: report a finished restore, or show the warning unless it was switched off
+function bkAcilis(){bkDurum();let m=null;try{m=sessionStorage.getItem("yedekbitti");sessionStorage.removeItem("yedekbitti")}catch{}
+  if(m){toast(m);return}
+  if(!LS.get("uyarigizle",false))bkUyari()}
+
+(async()=>{await openIDB();await migrateMeta();await renderShelf();bkAcilis()})();   // the app always opens on the shelf; a book opens where it was left
 })();
 </script>
 <script src="tema/yilbasi.js"></script>
