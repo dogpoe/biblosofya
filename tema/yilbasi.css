@@ -1,0 +1,4 @@
+/* TEMPORARY new-year theme. The main theme is tema.css and is not touched.
+   To go back after the season delete: the two "yilbasi" lines in index.html, the "yilbasi" lines in sw.js and tema/yilbasi*. */
+/* Christmas trees behind the library page */
+#library{background-image:url("yilbasi-agac.svg"),url("yilbasi-agac.svg");background-repeat:no-repeat;background-position:right -30px bottom -8px,left -50px bottom -8px;background-size:auto min(68vh,560px),auto min(42vh,340px)}
