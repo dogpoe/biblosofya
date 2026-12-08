@@ -34,6 +34,8 @@ export async function yeniOturum(tarayici, url, { telefon = true, cevrimdisi = f
   const ctx = await tarayici.newContext(telefon
     ? { viewport: { width: 390, height: 780 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true, serviceWorkers: "allow" }
     : { viewport: { width: 1200, height: 800 }, deviceScaleFactor: 1, serviceWorkers: "allow" });
+  // the first-open warning would cover the page: the tests start with it switched off
+  await ctx.addInitScript(() => localStorage.setItem("uyarigizle", "true"));
   const hatalar = [];
   await ctx.route(u => !u.href.startsWith(url) && !u.href.startsWith("blob:") && !u.href.startsWith("data:"), r => r.abort());
   ctx.setDefaultTimeout(8000);
