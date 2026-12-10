@@ -202,3 +202,14 @@ html[data-tema="gece"] .cpop .cprm:hover{background:#FF8A7A;color:#2A0A06}
 .lsh .rpaint svg{width:25px;height:25px;stroke:none}
 .lsh .rpaint svg .ln{fill:none;stroke:#FFF6EA;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .lsh .rpaint svg circle{fill:#FFF6EA;stroke:none}
+
+/* cam raf: raf dolabı buzlu cam gibi, arka plan bulanık görünür; kitap renkleri aynı kalır */
+.rafgrid{background:rgba(255,255,255,.16);-webkit-backdrop-filter:blur(7px) saturate(1.2);backdrop-filter:blur(7px) saturate(1.2);border:1px solid rgba(255,255,255,.7);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 8px 22px rgba(60,30,10,.16)}
+html[data-tema="gece"] .rafgrid{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.38);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 8px 22px rgba(0,0,0,.35)}
+.rafgrid .lsec{background:transparent}
+.rafgrid .lsec .case{background:transparent}
+.rafgrid .lsh{background:color-mix(in srgb,var(--sc,var(--accent)) 62%,transparent);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}
+html[data-tema="gece"] .rafgrid .pct{color:#F8E9D8;opacity:.9;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.rafgrid .pct{text-shadow:0 1px 2px rgba(255,255,255,.7)}
+html[data-tema="gece"] .rafgrid .pct{text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.rafgrid .dropnote{color:var(--ink);opacity:.85}
