@@ -3075,7 +3075,7 @@ document.addEventListener("keydown",e=>{if(!eng||reader.hidden||!notesEl.hidden|
   if(["ArrowRight","PageDown"," "].includes(e.key)){e.preventDefault();step(1)}
   else if(["ArrowLeft","PageUp"].includes(e.key)){e.preventDefault();step(-1)}
   else if(e.key==="Home")go(1,{instant:true});else if(e.key==="End")go(eng.total,{instant:true});
-  else if(e.key==="+"||e.key==="=")setSize((face==="orijinal"?sizeOrig:sizeIdx)+1);else if(e.key==="-")setSize((face==="orijinal"?sizeOrig:sizeIdx)-1);
+  else if(e.key==="+"||e.key==="=")setSize((faceNow()==="orijinal"?sizeOrig:sizeIdx)+1);else if(e.key==="-")setSize((faceNow()==="orijinal"?sizeOrig:sizeIdx)-1);
   else if(e.key==="Escape"){if(tool)setTool(null);else setUI(!app.classList.contains("ui"))}});
 
 /* settings panel */
@@ -3084,7 +3084,7 @@ document.addEventListener("keydown",e=>{if(!eng||reader.hidden||!notesEl.hidden|
 function syncSizeBtns(){const on=!coarse&&!reader.hidden&&!!eng;$("btnAm").hidden=!on;$("btnAp").hidden=!on}
 function sizeBtn(d){if(!eng||busy)return;hidePop();
   if(eng.zoomBy){const r=wrap.getBoundingClientRect();eng.zoomBy(d>0?1.25:1/1.25,r.left+r.width/2,r.top+r.height/2);return}
-  setSize((face==="orijinal"?sizeOrig:sizeIdx)+d)}
+  setSize((faceNow()==="orijinal"?sizeOrig:sizeIdx)+d)}
 $("btnAm").addEventListener("click",()=>sizeBtn(-1));$("btnAp").addEventListener("click",()=>sizeBtn(1));
 const panel=$("panel"),btnAa=$("btnAa");
 function openPanel(){panel.hidden=false;btnAa.setAttribute("aria-expanded","true");clearTimeout(uiTimer);syncPanel()}
@@ -3103,7 +3103,7 @@ function syncPanel(){
   for(const b of document.querySelectorAll("[data-read]"))b.setAttribute("aria-pressed",String(b.dataset.read===reading));
   for(const b of document.querySelectorAll("[data-face]"))b.setAttribute("aria-pressed",String(b.dataset.face===faceNow()));
   document.querySelector('[data-face="orijinal"]').hidden=!pdfBook();
-  for(const b of document.querySelectorAll("[data-size]"))b.setAttribute("aria-pressed",String(+b.dataset.size===(face==="orijinal"?sizeOrig:sizeIdx)));
+  for(const b of document.querySelectorAll("[data-size]"))b.setAttribute("aria-pressed",String(+b.dataset.size===(faceNow()==="orijinal"?sizeOrig:sizeIdx)));
   for(const b of document.querySelectorAll("[data-theme]"))b.setAttribute("aria-pressed",String(b.dataset.theme===tone));
   for(const b of document.querySelectorAll("[data-kenar]"))b.setAttribute("aria-pressed",String(b.dataset.kenar===kenar));
   const pic=picBook(),cift=landOn()&&reading==="kitap"&&landNow()==="cift";
@@ -3129,7 +3129,7 @@ for(const b of document.querySelectorAll("[data-kenar]"))b.addEventListener("cli
 for(const b of document.querySelectorAll("[data-land]"))b.addEventListener("click",()=>{if(picBook()){landPic=b.dataset.land;LS.set("yatayresim",landPic)}else{land=b.dataset.land;LS.set("yatay",land)}applyLook()});
 for(const b of document.querySelectorAll("[data-wid]"))b.addEventListener("click",async()=>{const g=b.dataset.wid==="genis";if(g===genis)return;genis=g;LS.set("sayfagenis",g?"genis":"tum");syncPanel();if(busy||!eng||!eng.applyBase)return;busy=true;try{hidePop();await eng.applyBase()}finally{busy=false}updateUI()});
 function setSize(i){i=Math.min(SIZES.length-1,Math.max(0,i));
-  if(face==="orijinal"){if(i===sizeOrig)return;sizeOrig=i;LS.set("boyorj",i);syncPanel();clearTimeout(lookTimer);lookTimer=setTimeout(async()=>{const m=modeFor();
+  if(faceNow()==="orijinal"){if(i===sizeOrig)return;sizeOrig=i;LS.set("boyorj",i);syncPanel();clearTimeout(lookTimer);lookTimer=setTimeout(async()=>{const m=modeFor();
     if(busy){setTimeout(()=>{sizeOrig=-1;setSize(i)},250);return}if(m!==mode)await setMode(m);else if(eng&&eng.relayout){busy=true;try{if(eng.track)eng.track();await eng.relayout()}finally{busy=false}updateUI()}},120);return}
   if(i===sizeIdx)return;sizeIdx=i;fontPx=SIZES[i];LS.set("boy",i);LS.set("punto",fontPx);applyLook()}
 function setTone(t){if(!THEMES[t])t="kitap";tone=t;const T=THEMES[t];night=!!T.dark;LS.set("ton",t);
