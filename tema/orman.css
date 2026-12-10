@@ -56,3 +56,30 @@ html:not(.ormG):has(#library:not([hidden])):has(#reader[hidden]) .hero :is(.oh,.
 html:not(.ormG):has(#library:not([hidden])):has(#reader[hidden]) :is(.btn.ghost,.bkstrip,.seg,#btnShelves,.bar .icon-btn){background:color-mix(in srgb,var(--desk) 10%,transparent)!important;-webkit-backdrop-filter:none;backdrop-filter:none;border-color:rgba(122,52,16,.28)!important}
 html:not(.ormG):has(#library:not([hidden])):has(#reader[hidden]) .btn:not(.ghost):not(.small){background:color-mix(in srgb,var(--accent) 58%,transparent)!important;-webkit-backdrop-filter:none;backdrop-filter:none}
 html:not(.ormG):has(#library:not([hidden])):has(#reader[hidden]) .brand .topname{background:rgba(255,250,240,.14);-webkit-backdrop-filter:none;backdrop-filter:none}
+
+/* liste görünümü: satırlar şeffaf, arkada kar görünür */
+html:not(.ormG) .brow{background:color-mix(in srgb,var(--desk) 40%,transparent);border:1px solid rgba(255,255,255,.55)}
+html.ormG .brow{background:color-mix(in srgb,var(--desk) 46%,transparent);border:1px solid rgba(255,255,255,.14)}
+html:not(.ormG) .brow .nm{text-shadow:0 0 6px rgba(255,248,230,.9)}
+
+/* dar telefon: üst çubuktaki simgeler küçük ve sağda, başlığın üstüne binmez */
+@media (max-width:480px){
+  .bar{gap:3px}
+  .bar .icon-btn{min-width:36px;height:38px;padding:0 5px;border-radius:9px}
+  .bar .icon-btn svg{width:19px;height:19px}
+  .brand .topname{font-size:22px;padding:3px 12px 2px;letter-spacing:.05em;border-width:2px}
+}
+@media (max-width:360px){.brand .topname{font-size:19px;padding:3px 9px 2px;letter-spacing:.03em}.bar .icon-btn{min-width:33px;padding:0 4px}}
+
+/* üst çubuk simgeleri (kar, i, gece/gündüz): çerçevesiz */
+html:has(#library:not([hidden])):has(#reader[hidden]) :is(#btnKar,#btnBilgi,#btnTema){background:transparent!important;border-color:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important}
+html:has(#library:not([hidden])):has(#reader[hidden]) #btnKar[aria-expanded="true"]{background:color-mix(in srgb,var(--ink) 12%,transparent)!important}
+html:not(.ormG):has(#library:not([hidden])):has(#reader[hidden]) :is(#btnKar,#btnBilgi,#btnTema){background:transparent!important;border-color:transparent!important}
+
+/* raf dolabı: daha şeffaf, bulanıklık yok; arkada kar net görünür */
+html .rafgrid{background:rgba(255,255,255,.06);-webkit-backdrop-filter:none;backdrop-filter:none}
+html.ormG .rafgrid{background:rgba(255,255,255,.03)}
+html .rafgrid .lsh{background:color-mix(in srgb,var(--sc,var(--accent)) 46%,transparent);-webkit-backdrop-filter:none;backdrop-filter:none}
+
+/* çok hafif arka plan bulanıklığı: raf dolabı, raf başlıkları ve liste satırları */
+html .rafgrid,html .rafgrid .lsh,html .brow{-webkit-backdrop-filter:blur(1.5px);backdrop-filter:blur(1.5px)}
