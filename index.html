@@ -2531,10 +2531,10 @@ function sendSheet(state,o){const d=$("send"),body=$("sendBody"),act=$("sendAct"
     const send=document.createElement("button");send.className="btn";send.textContent=navigator.share?"Gönder":"Kopyala";send.addEventListener("click",()=>sendPicked(picked()));act.append(send);sync();return}
   if(state==="busy"){$("sendTitle").textContent="Hazırlanıyor…";const p=document.createElement("p");p.className="busyline";p.textContent=o&&o.msg||"Bir kaç saniye sürebilir.";body.append(p);return}
   if(state==="ready"){$("sendTitle").textContent="Dosya hazır";const p=document.createElement("p");p.innerHTML="<b></b><br><span></span>";p.firstChild.textContent=o.name;p.lastChild.textContent=fmtSize(o.blob.size);body.append(p);
-    const file=new File([o.blob],o.name,{type:o.mime});const canShare=!!(navigator.canShare&&(()=>{try{return navigator.canShare({files:[file]})}catch{return false}})());
+    const file=new File([o.blob],o.paylasAd||o.name,{type:o.paylasTur||o.mime});const canShare=!!(navigator.canShare&&(()=>{try{return navigator.canShare({files:[file]})}catch{return false}})());
     if(o.info){const w=el("div","sendinfo","");if(canShare){w.append(el("b","","Gönder"),el("span","",o.info.gonder))}w.append(el("b","","İndir"),el("span","",o.info.indir),el("span","",o.info.not));body.append(w)}
     btn("ghost","Kapat",()=>{d.hidden=true});btn(canShare?"ghost":"","İndir",()=>{save(o);d.hidden=true});
-    if(canShare)btn("","Gönder",async()=>{try{await navigator.share({files:[file],title:o.name});if(o.done)o.done();d.hidden=true}catch(e){if(!e||e.name!=="AbortError"){save(o);d.hidden=true;setTimeout(()=>toast("Paylaşma açılmadı ("+(e&&e.name||"hata")+"). Dosya İndirilenler’e kaydedildi."),300)}}});return}
+    if(canShare)btn("","Gönder",async()=>{try{await navigator.share({files:[file],title:o.paylasAd||o.name});if(o.done)o.done();d.hidden=true}catch(e){if(!e||e.name!=="AbortError"){save(o);d.hidden=true;setTimeout(()=>toast("Paylaşma açılmadı ("+(e&&e.name||"hata")+"). Dosya İndirilenler’e kaydedildi."),300)}}});return}
   if(state==="error"){$("sendTitle").textContent=o&&o.title||"Hazırlanamadı";const p=document.createElement("p");p.textContent=o&&o.msg||"Dosya hazırlanamadı.";body.append(p);btn("","Kapat",()=>{d.hidden=true})}}
 function save(o){const a=document.createElement("a");a.href=URL.createObjectURL(o.blob);a.download=o.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
   if(o.done)o.done();
@@ -3284,8 +3284,8 @@ async function bkZipAc(f){const b=new DataView(await f.slice(0,30).arrayBuffer()
 async function bkAl(tam){sendSheet("busy",{msg:tam?"Kitapların da yedek dosyasına konuyor. Büyük kütüphanede biraz sürebilir.":"Kütüphane kaydı hazırlanıyor."});
   try{const{blob:ham,kitap}=await bkOlustur(tam);const d=new Date(),iki=n=>String(n).padStart(2,"0"),ad="BibloSofya-"+(tam?"tam-yedek-":"kutuphane-")+d.getFullYear()+"-"+iki(d.getMonth()+1)+"-"+iki(d.getDate());
     let blob=await bkZipSar(ham,ad+".bibloyedek");const zip=!!blob;if(!blob)blob=ham;
-    sendSheet("ready",{blob,name:ad+(zip?".zip":".bibloyedek"),mime:zip?"application/zip":"application/octet-stream",
-      info:{gonder:"Drive, WhatsApp ya da e-posta ile kendine gönder. Yedek başka yerde de dursun.",indir:"Dosya bu cihazın İndirilenler klasörüne kaydedilir.",not:"Geri yüklemek için BibloSofya’da “Yedek dosyasını yükle”yi kullan."},
+    sendSheet("ready",{blob,name:ad+(zip?".zip":".bibloyedek"),mime:zip?"application/zip":"application/octet-stream",paylasAd:ad+".txt",paylasTur:"text/plain",
+      info:{gonder:"Drive, WhatsApp ya da e-posta ile kendine gönder. Yedek başka yerde de dursun.",indir:"Dosya bu cihazın İndirilenler klasörüne kaydedilir.",not:"Gönderirken dosya adı .txt görünebilir; içi yedektir, açmaya çalışma. Geri yüklemek için BibloSofya’da “Yedek dosyasını yükle”yi kullan."},
       msg:(tam?"Tam yedek indirildi ("+kitap+" kitap, dosyalarıyla).":"Kütüphane kaydı indirildi (kitap dosyaları hariç).")+" “İndirilenler” klasöründe bulursun.",done:()=>{LS.set("yedekson",Date.now());if(tam)LS.set("yedektam",Date.now());bkDurum()}})}
   catch{sendSheet("error",{title:"Kaydedilemedi",msg:"Dosya hazırlanamadı. Cihazda boş yer olduğunu kontrol edip yeniden dene."})}}
 const bkPencere=$("bkPencere"),bkKapa=()=>{bkPencere.hidden=true};
