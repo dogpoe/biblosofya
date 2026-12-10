@@ -2534,7 +2534,7 @@ function sendSheet(state,o){const d=$("send"),body=$("sendBody"),act=$("sendAct"
     const file=new File([o.blob],o.name,{type:o.mime});const canShare=!!(navigator.canShare&&(()=>{try{return navigator.canShare({files:[file]})}catch{return false}})());
     if(o.info){const w=el("div","sendinfo","");if(canShare){w.append(el("b","","Gönder"),el("span","",o.info.gonder))}w.append(el("b","","İndir"),el("span","",o.info.indir),el("span","",o.info.not));body.append(w)}
     btn("ghost","Kapat",()=>{d.hidden=true});btn(canShare?"ghost":"","İndir",()=>{save(o);d.hidden=true});
-    if(canShare)btn("","Gönder",async()=>{try{await navigator.share({files:[file],title:o.name});if(o.done)o.done();d.hidden=true}catch(e){if(!e||e.name!=="AbortError"){save(o);d.hidden=true}}});return}
+    if(canShare)btn("","Gönder",async()=>{try{await navigator.share({files:[file],title:o.name});if(o.done)o.done();d.hidden=true}catch(e){if(!e||e.name!=="AbortError"){save(o);d.hidden=true;setTimeout(()=>toast("Paylaşma açılmadı ("+(e&&e.name||"hata")+"). Dosya İndirilenler’e kaydedildi."),300)}}});return}
   if(state==="error"){$("sendTitle").textContent=o&&o.title||"Hazırlanamadı";const p=document.createElement("p");p.textContent=o&&o.msg||"Dosya hazırlanamadı.";body.append(p);btn("","Kapat",()=>{d.hidden=true})}}
 function save(o){const a=document.createElement("a");a.href=URL.createObjectURL(o.blob);a.download=o.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
   if(o.done)o.done();
@@ -3268,10 +3268,24 @@ async function bkBoyut(hepsi){const sira=++bkOlcu;let kucuk=0,buyuk=0,kitap=0;
   $("bkBuyuk").textContent=hepsi.length?"yaklaşık "+boy(kucuk+buyuk)+" · "+kitap+" kitap":""}
 const bkGun=t=>new Date(t).toLocaleDateString("tr-TR",{day:"numeric",month:"long",year:"numeric"});
 function bkDurum(){const t=LS.get("yedekson",0),tt=LS.get("yedektam",0);$("bkSon").textContent=(t?"Son kayıt: "+bkGun(t):"Henüz kayıt almadın.")+(tt?" · Son tam yedek: "+bkGun(tt):" · Tam yedek yok.");bkSerit()}
+// the backup travels as a real zip (one stored entry) so phones accept it for sharing; restore also takes the older plain files
+function crcAdd(c,u8){for(let i=0;i<u8.length;i++)c=CRC[(c^u8[i])&255]^(c>>>8);return c}
+async function bkZipSar(blob,ad){if(blob.size>0xFFFFFFF0)return null;let c=0xFFFFFFFF;
+  for(let o=0;o<blob.size;o+=4194304)c=crcAdd(c,new Uint8Array(await blob.slice(o,o+4194304).arrayBuffer()));c=(c^0xFFFFFFFF)>>>0;
+  const nm=new TextEncoder().encode(ad),n=blob.size;
+  const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(12,0x0021,true);h.setUint32(14,c,true);h.setUint32(18,n,true);h.setUint32(22,n,true);h.setUint16(26,nm.length,true);
+  const g=new DataView(new ArrayBuffer(46));g.setUint32(0,0x02014b50,true);g.setUint16(4,20,true);g.setUint16(6,20,true);g.setUint16(8,0x0800,true);g.setUint16(14,0x0021,true);g.setUint32(16,c,true);g.setUint32(20,n,true);g.setUint32(24,n,true);g.setUint16(28,nm.length,true);
+  const cd=30+nm.length+n,e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,1,true);e.setUint16(10,1,true);e.setUint32(12,46+nm.length,true);e.setUint32(16,cd,true);
+  return new Blob([h,nm,blob,g,nm,e],{type:"application/zip"})}
+async function bkZipAc(f){const b=new DataView(await f.slice(0,30).arrayBuffer());
+  if(b.byteLength<30||b.getUint32(0,true)!==0x04034b50)return f;
+  if(b.getUint16(8,true)!==0||(b.getUint16(6,true)&8))throw new Error("zip");
+  const bas=30+b.getUint16(26,true)+b.getUint16(28,true);return f.slice(bas,bas+b.getUint32(22,true))}
 async function bkAl(tam){sendSheet("busy",{msg:tam?"Kitapların da yedek dosyasına konuyor. Büyük kütüphanede biraz sürebilir.":"Kütüphane kaydı hazırlanıyor."});
-  try{const{blob,kitap}=await bkOlustur(tam);const d=new Date(),iki=n=>String(n).padStart(2,"0");
-    sendSheet("ready",{blob,name:"BibloSofya-"+(tam?"tam-yedek-":"kutuphane-")+d.getFullYear()+"-"+iki(d.getMonth()+1)+"-"+iki(d.getDate())+".zip",mime:"application/zip",
-      info:{gonder:"Drive, WhatsApp ya da e-posta ile kendine gönder. Yedek başka yerde de dursun.",indir:"Dosya bu cihazın İndirilenler klasörüne kaydedilir.",not:"Bu dosya yalnızca BibloSofya’da açılır. “Yedek dosyasını yükle” ile geri getirirsin."},
+  try{const{blob:ham,kitap}=await bkOlustur(tam);const d=new Date(),iki=n=>String(n).padStart(2,"0"),ad="BibloSofya-"+(tam?"tam-yedek-":"kutuphane-")+d.getFullYear()+"-"+iki(d.getMonth()+1)+"-"+iki(d.getDate());
+    let blob=await bkZipSar(ham,ad+".bibloyedek");const zip=!!blob;if(!blob)blob=ham;
+    sendSheet("ready",{blob,name:ad+(zip?".zip":".bibloyedek"),mime:zip?"application/zip":"application/octet-stream",
+      info:{gonder:"Drive, WhatsApp ya da e-posta ile kendine gönder. Yedek başka yerde de dursun.",indir:"Dosya bu cihazın İndirilenler klasörüne kaydedilir.",not:"Geri yüklemek için BibloSofya’da “Yedek dosyasını yükle”yi kullan."},
       msg:(tam?"Tam yedek indirildi ("+kitap+" kitap, dosyalarıyla).":"Kütüphane kaydı indirildi (kitap dosyaları hariç).")+" “İndirilenler” klasöründe bulursun.",done:()=>{LS.set("yedekson",Date.now());if(tam)LS.set("yedektam",Date.now());bkDurum()}})}
   catch{sendSheet("error",{title:"Kaydedilemedi",msg:"Dosya hazırlanamadı. Cihazda boş yer olduğunu kontrol edip yeniden dene."})}}
 const bkPencere=$("bkPencere"),bkKapa=()=>{bkPencere.hidden=true};
@@ -3282,7 +3296,8 @@ bkPencere.addEventListener("pointerdown",e=>{if(e.target===bkPencere)bkKapa()});
 $("btnBackup").addEventListener("click",()=>{bkKapa();bkAl(false)});
 $("btnFull2").addEventListener("click",()=>{bkKapa();bkAl(true)});
 $("btnRestore").addEventListener("click",()=>$("bkFile").click());
-$("bkFile").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f||!idb)return;bkKapa();
+$("bkFile").addEventListener("change",async e=>{let f=e.target.files[0];e.target.value="";if(!f||!idb)return;bkKapa();
+  try{f=await bkZipAc(f)}catch{sendSheet("error",{title:"Yüklenemedi",msg:"Bu dosya bir BibloSofya yedeği değil ya da yarım kalmış. Kütüphanende hiçbir şey değişmedi."});return}
   let son;try{son=await bkGez(f)}catch{sendSheet("error",{title:"Yüklenemedi",msg:"Bu dosya bir BibloSofya yedeği değil ya da yarım kalmış. Kütüphanende hiçbir şey değişmedi."});return}
   if(!confirm(bkGun(son.tarih)+(son.tam?" tarihli tam yedekte "+son.kitap+" kitap, dosyalarıyla birlikte var.":" tarihli kütüphane kaydında "+son.kitap+" kitabın bilgisi var; kitap dosyaları yok.")+" Yüklensin mi?\n\nBu cihazdaki kitaplar silinmez. Profil, raflar ve ayarlar dosyadaki gibi olur."))return;
   sendSheet("busy",{msg:"Yedek yükleniyor, uygulamayı kapatma."});
