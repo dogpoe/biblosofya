@@ -23,3 +23,36 @@ html.ormG:has(#library:not([hidden])):has(#reader[hidden]) .brand .topname{backg
 .kpsira button.sec{background:var(--desk-2)}
 .kpsira .kp0{border-right:1.5px solid var(--rule);border-radius:12px 0 0 12px;margin-right:4px;width:36px}.kpsira .kp0.sec{opacity:1;color:var(--ink)}
 .kpad{font:600 13px var(--f-body,sans-serif);margin-top:4px;min-height:18px}
+
+/* ===== cam tema: kütüphane ekranındaki kartlar ve tuşlar arkadaki karı gösterir ===== */
+/* gece renkleri (laciverdi + ay ışığı); yalnız kütüphane ekranında, okuma ekranı etkilenmez */
+html.ormG:has(#library:not([hidden])):has(#reader[hidden]){--desk:#111C2E;--desk-2:#1B2B44;--ink:#E8EFF8;--ink-soft:#9FB1C8;--rule:#2B3E5C;--accent:#8DB8D8;--accent-ink:#0E1828;--hot:#E7C37B;--plum:#17294A;--gold:#E7C37B;--gold-2:#F3DDA8;--veil:rgba(17,28,46,.96)}
+/* tuşlar ve seçiciler */
+html:has(#library:not([hidden])):has(#reader[hidden]) :is(.btn.ghost,.bkstrip,.seg,#btnShelves,.bar .icon-btn){background:color-mix(in srgb,var(--desk) 38%,transparent)!important;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);border:1.5px solid color-mix(in srgb,var(--ink) 20%,transparent)!important}
+html:has(#library:not([hidden])):has(#reader[hidden]) .btn:not(.ghost):not(.small){background:color-mix(in srgb,var(--accent) 80%,transparent)!important;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);border:1.5px solid rgba(255,255,255,.4)!important}
+html:has(#library:not([hidden])):has(#reader[hidden]) .bkstrip{border-radius:16px}
+/* profil kartı: cam */
+html:has(#library:not([hidden])):has(#reader[hidden]) .hero{-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);border:1.5px solid rgba(255,255,255,.3)}
+html:has(#library:not([hidden])):has(#reader[hidden]) .hero::after{opacity:.16}
+html.ormG:has(#library:not([hidden])):has(#reader[hidden]) .hero{background:color-mix(in srgb,var(--plum) 45%,transparent)}
+html.ormG:has(#library:not([hidden])):has(#reader[hidden]) .hero :is(.oh,.on,.og div,.og b,.more,.ohint){text-shadow:0 1px 3px rgba(0,0,0,.45)}
+/* gündüz: açık cam, koyu kahve yazı */
+html:not(.ormG):has(#library:not([hidden])):has(#reader[hidden]) .hero{background:rgba(255,250,236,.34);border-color:rgba(255,255,255,.7);color:#3A1E14}
+html:not(.ormG):has(#library:not([hidden])):has(#reader[hidden]) .hero .own{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.7)}
+html:not(.ormG):has(#library:not([hidden])):has(#reader[hidden]) .hero .oh{color:#8A5A12}
+html:not(.ormG):has(#library:not([hidden])):has(#reader[hidden]) .hero .oh button{color:#5A2E12;border-color:rgba(90,46,18,.5)}
+html:not(.ormG):has(#library:not([hidden])):has(#reader[hidden]) .hero .oh button:hover{background:rgba(255,255,255,.4)}
+html:not(.ormG):has(#library:not([hidden])):has(#reader[hidden]) .hero .on{color:#7A3410}
+html:not(.ormG):has(#library:not([hidden])):has(#reader[hidden]) .hero .og div{color:#3A1E14}
+html:not(.ormG):has(#library:not([hidden])):has(#reader[hidden]) .hero .og b{color:#8A5A12}
+html:not(.ormG):has(#library:not([hidden])):has(#reader[hidden]) .hero :is(.more,.ohint){color:#8A3A14}
+/* profil kartı: çok şeffaf */
+html.ormG:has(#library:not([hidden])):has(#reader[hidden]) .hero{background:color-mix(in srgb,var(--plum) 16%,transparent);border-color:rgba(255,255,255,.3)}
+html.ormG:has(#library:not([hidden])):has(#reader[hidden]) .hero .own{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.3)}
+html:not(.ormG):has(#library:not([hidden])):has(#reader[hidden]) .hero{background:rgba(255,250,236,.10);border-color:rgba(255,255,255,.7)}
+html:not(.ormG):has(#library:not([hidden])):has(#reader[hidden]) .hero .own{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.6)}
+html:not(.ormG):has(#library:not([hidden])):has(#reader[hidden]) .hero :is(.oh,.on,.og div,.og b,.more,.ohint){text-shadow:0 0 6px rgba(255,248,230,.95),0 0 2px rgba(255,248,230,.9)}
+/* gündüz: seçeneklerin arkasında kar net görünsün (daha az dolgu, daha az bulanıklık) */
+html:not(.ormG):has(#library:not([hidden])):has(#reader[hidden]) :is(.btn.ghost,.bkstrip,.seg,#btnShelves,.bar .icon-btn){background:color-mix(in srgb,var(--desk) 10%,transparent)!important;-webkit-backdrop-filter:none;backdrop-filter:none;border-color:rgba(122,52,16,.28)!important}
+html:not(.ormG):has(#library:not([hidden])):has(#reader[hidden]) .btn:not(.ghost):not(.small){background:color-mix(in srgb,var(--accent) 58%,transparent)!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+html:not(.ormG):has(#library:not([hidden])):has(#reader[hidden]) .brand .topname{background:rgba(255,250,240,.14);-webkit-backdrop-filter:none;backdrop-filter:none}
