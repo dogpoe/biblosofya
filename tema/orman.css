@@ -1,0 +1,25 @@
+/* Orman arka planı + kar: yalnız kütüphane ekranında (okurken yok) */
+#arka{position:fixed;inset:0;z-index:-1;display:none;background:#e9d9b8 var(--arka) 50% 100%/cover no-repeat;pointer-events:none}
+html{--arka:url(arka/gun-dik.webp)}
+html.ormG{--arka:url(arka/gece-dik.webp)}
+@media (orientation:landscape) and (min-width:700px){html{--arka:url(arka/gun-yat.webp)}html.ormG{--arka:url(arka/gece-yat.webp)}}
+#kar{position:fixed;left:0;top:0;width:100%;height:100%;z-index:-1;pointer-events:none;display:none}
+html:has(#library:not([hidden])):has(#reader[hidden]) #arka,html:has(#library:not([hidden])):has(#reader[hidden]) #kar{display:block}
+html:has(#library:not([hidden])):has(#reader[hidden]){background:var(--desk)}
+html:has(#library:not([hidden])):has(#reader[hidden]) body,html:has(#library:not([hidden])):has(#reader[hidden]) .app,html:has(#library:not([hidden])):has(#reader[hidden]) #library{background:transparent!important}
+/* üst çubuk şeffaf; BİBLOSOFYA etiketi buzlu cam */
+html:has(#library:not([hidden])):has(#reader[hidden]) .bar{background:transparent!important;border-bottom-color:transparent!important;box-shadow:none!important}
+html:has(#library:not([hidden])):has(#reader[hidden]) .brand .topname{background:rgba(255,250,240,.38);-webkit-backdrop-filter:blur(10px) saturate(1.2);backdrop-filter:blur(10px) saturate(1.2);border:1.5px solid rgba(255,255,255,.7);color:#5A2E12;box-shadow:0 4px 18px rgba(60,40,20,.15)}
+html.ormG:has(#library:not([hidden])):has(#reader[hidden]) .brand .topname{background:rgba(255,255,255,.10);border-color:rgba(255,255,255,.35);color:#F8E9D8;box-shadow:0 4px 18px rgba(0,0,0,.25)}
+#btnKar[data-sev="0"]{opacity:.45}#btnKar[data-sev="0"]::after{content:"";position:absolute;width:24px;height:2px;background:currentColor;transform:rotate(-45deg);border-radius:2px}
+#btnKar{position:relative}#btnKar svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+#karPop{position:fixed;z-index:30;background:var(--desk);color:var(--ink);border:1.5px solid var(--rule);border-radius:16px;padding:10px 12px 8px;box-shadow:0 10px 30px var(--shadow,rgba(0,0,0,.3));text-align:center}
+#karPop[hidden]{display:none}
+.kptit{font:700 11px var(--f-chrome,sans-serif);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:6px}
+.kpsira{display:flex;gap:4px;align-items:center}
+.kpsira button{width:40px;height:40px;border:0;border-radius:12px;background:transparent;color:var(--ink-soft);opacity:.5;display:grid;place-items:center;cursor:pointer;padding:0}
+.kpsira svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round}
+.kpsira button.on{opacity:1;color:var(--hot,#F39A1F)}
+.kpsira button.sec{background:var(--desk-2)}
+.kpsira .kp0{border-right:1.5px solid var(--rule);border-radius:12px 0 0 12px;margin-right:4px;width:36px}.kpsira .kp0.sec{opacity:1;color:var(--ink)}
+.kpad{font:600 13px var(--f-body,sans-serif);margin-top:4px;min-height:18px}
