@@ -83,3 +83,18 @@ html .rafgrid .lsh{background:color-mix(in srgb,var(--sc,var(--accent)) 46%,tran
 
 /* çok hafif arka plan bulanıklığı: raf dolabı, raf başlıkları ve liste satırları */
 html .rafgrid,html .rafgrid .lsh,html .brow{-webkit-backdrop-filter:blur(1.5px);backdrop-filter:blur(1.5px)}
+
+/* ===== 3 boyutlu raf: her sıranın altında tahta, üstünde gölge; sıra sayısı ne olursa olsun satır başına tekrar eder ===== */
+html .rafgrid .lsec .case{
+  --tahta-ust:transparent;--tahta-ust2:transparent;--tahta-on:rgba(110,72,38,.62);--tahta-on2:rgba(70,42,20,.70);--golge:rgba(40,25,10,.20);--ustgolge:rgba(40,25,10,.13);
+  background-origin:content-box;background-repeat:repeat;
+  background-image:repeating-linear-gradient(to bottom,
+    var(--ustgolge) 0,transparent 16px,
+    transparent calc(var(--line) - 7px),
+    var(--tahta-ust) calc(var(--line) - 7px),var(--tahta-ust2) var(--line),
+    var(--tahta-on) var(--line),var(--tahta-on2) calc(var(--line) + 6px),
+    var(--golge) calc(var(--line) + 6px),transparent calc(var(--line) + 18px),
+    transparent var(--row))}
+html.ormG .rafgrid .lsec .case{--tahta-ust:transparent;--tahta-ust2:transparent;--tahta-on:rgba(78,48,24,.62);--tahta-on2:rgba(34,19,8,.82);--golge:rgba(0,0,0,.34);--ustgolge:rgba(0,0,0,.30)}
+/* kitaplar: biraz derinlik */
+html .rafgrid .spine{box-shadow:3px 2px 5px rgba(0,0,0,.30),inset 0 2px 0 rgba(255,255,255,.22),inset -2px 0 0 rgba(0,0,0,.10)}
