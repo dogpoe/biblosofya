@@ -186,13 +186,17 @@ button{font:inherit;color:inherit}
 .yhead svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;transition:transform .2s}
 .yhead[aria-expanded="false"] svg{transform:rotate(-90deg)}
 .nrate{display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:10px max(14px,var(--sl)) 0;flex:none;min-height:44px}
-.nrate .rrow{display:flex;align-items:center;gap:12px}
+.nrate .rrow{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap}
 .flist{display:flex;gap:8px;flex-wrap:nowrap}
 /* phone: the chosen face large above the rows, its name beside it; wide screen: large beside the rows */
 @keyframes fpop{from{transform:scale(.85);opacity:.4}to{transform:none;opacity:1}}
 .nrate .ratego{align-self:flex-start;border:0;background:none;color:var(--accent);font-weight:600;font-size:15px;padding:6px 0;cursor:pointer}
 .nrate .rl{font-size:13px;color:var(--ink-soft);font-weight:600}
 .nrate input[type=range]{flex:1;min-width:0;max-width:300px;accent-color:var(--accent);height:30px}
+.nrate .stars{display:inline-flex;gap:2px;touch-action:none;cursor:pointer;border-radius:10px;outline-offset:3px;user-select:none}
+.nrate .star{position:relative;width:38px;height:38px;display:block}.nrate .star svg{position:absolute;inset:0;width:100%;height:100%;stroke-linejoin:round}
+.nrate .star svg:first-child{fill:none;stroke:var(--ink-soft);stroke-width:1.5;opacity:.7}.nrate .star svg.fill{fill:var(--hot,#F39A1F);stroke:var(--hot,#F39A1F);stroke-width:1.5;clip-path:inset(0 100% 0 0)}
+@media (max-width:420px){.nrate .star{width:34px;height:34px}}
 .nrate .rv{font:600 22px var(--f-display);min-width:2.4em;text-align:center;font-variant-numeric:tabular-nums}
 .nrate .rclear{border:0;background:none;color:var(--ink-soft);font-size:13px;cursor:pointer;padding:6px}
 .veil2{position:fixed;inset:0;z-index:35;background:rgba(10,14,16,.45);display:flex;align-items:center;justify-content:center;padding:16px}
@@ -461,7 +465,7 @@ button{font:inherit;color:inherit}
 .tcols p.fn + p:not(.fn),.tcol p.fn + p:not(.fn){margin-top:.8em}
 </style>
 <link rel="stylesheet" href="tema/tema.css?v=28">
-<link rel="stylesheet" href="tema/yilbasi.css">
+<link rel="stylesheet" href="tema/orman.css">
 </head>
 <body>
 <div class="app" id="app">
@@ -474,6 +478,7 @@ button{font:inherit;color:inherit}
     <button class="icon-btn" id="btnAm" aria-label="Küçült" title="Küçült" hidden><span class="aa"><small>A</small>−</span></button>
     <button class="icon-btn" id="btnAp" aria-label="Büyüt" title="Büyüt" hidden><span class="aa">A+</span></button>
     <button class="icon-btn" id="btnAa" aria-expanded="false" aria-controls="panel" aria-label="Görünüm ve yazı boyutu" title="Görünüm ve yazı boyutu" hidden><span class="aa"><small>A</small>A</span></button>
+    <button class="icon-btn" id="btnKar" aria-label="Kar" title="Kar"><svg viewBox="0 0 24 24"><path transform="rotate(0 12 12)" d="M12 12V2.6M12 6.6l-2.6-2M12 6.6l2.6-2"/><path transform="rotate(60 12 12)" d="M12 12V2.6M12 6.6l-2.6-2M12 6.6l2.6-2"/><path transform="rotate(120 12 12)" d="M12 12V2.6M12 6.6l-2.6-2M12 6.6l2.6-2"/><path transform="rotate(180 12 12)" d="M12 12V2.6M12 6.6l-2.6-2M12 6.6l2.6-2"/><path transform="rotate(240 12 12)" d="M12 12V2.6M12 6.6l-2.6-2M12 6.6l2.6-2"/><path transform="rotate(300 12 12)" d="M12 12V2.6M12 6.6l-2.6-2M12 6.6l2.6-2"/></svg></button>
     <button class="icon-btn" id="btnBilgi" aria-label="Önemli uyarı" title="Önemli uyarı"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.1"/></svg></button>
     <button class="icon-btn" id="btnTema" aria-label="Gece / gündüz" title="Gece / gündüz"><svg viewBox="0 0 24 24" id="temaIcon"></svg></button>
     <button class="icon-btn" id="btnFull" aria-label="Tam ekran" title="Tam ekran" hidden>
@@ -846,7 +851,7 @@ function bookLook(b){let hsh=0;for(const ch of b.key)hsh=(hsh*31+ch.charCodeAt(0
   const col=b.userColor||calm(b.color||SPINE_COLORS[Math.abs(hsh)%SPINE_COLORS.length]);
   const n=parseInt(col.slice(1),16),lum=(.299*(n>>16&255)+.587*(n>>8&255)+.114*(n&255))/255;
   return{col,fg:lum>.6?"#2A2016":"#F7F1E4",pct:Math.round((b.pos.page/(b.pages||1))*100),started:!!(b.pos.updatedAt)}}
-const fmtRate=v=>String(v).replace(".",",");
+const fmtRate=v=>String(Math.round(v)/2).replace(".",",");   // saklanan 1–10 (yarım adım) → yıldız: 7 = 3,5 yıldız
 const GROUPS=[["okunuyor","Okuyorum"],["sirada","Okunacaklar"],["bitti","Bitenler"]];
 // a new book goes to "Okuyorum"; only the reader moves it to "Okunacaklar" (from the book's menu)
 function stateOf(b){return b.state||(b.finishedAt?"bitti":"okunuyor")}
@@ -878,8 +883,8 @@ const SHELF_MAX=99;
 async function shelfCount(id){const mine=myShelves();return(await metas.all()).filter(b=>(mine.some(x=>x.id===b.shelf)?b.shelf:"genel")===id).length}
 async function shelfRoom(id,key){if(id==="genel")return true;const mine=myShelves(),m=key&&await metas.get(key);if(m&&(mine.some(x=>x.id===m.shelf)?m.shelf:"genel")===id)return true;if(await shelfCount(id)<SHELF_MAX)return true;toast("“"+shelfById(id).name+"” rafı dolu: en fazla "+SHELF_MAX+" belge. Önce birkaç kitabı başka rafa taşı.");return false}
 async function setShelf(b,id){if(!await shelfRoom(id,b.key))return;const m=(await metas.get(b.key))||metaOf(b);if(id==="genel")delete m.shelf;else m.shelf=id;await metas.put(m);toast("“"+shelfById(id).name+"” rafına kondu.")}
-function progressText(b,L){if(b.yok)return"Dosya yok";const st=stateOf(b);if(st==="bitti")return"Bitti"+(b.rating?" · "+fmtRate(b.rating):"");
-  return(!L.started?"Yeni":"%"+L.pct)+(b.rating?" · "+fmtRate(b.rating):"")}
+function progressText(b,L){if(b.yok)return"Dosya yok";const st=stateOf(b);if(st==="bitti")return"Bitti"+(b.rating?" · ★ "+fmtRate(b.rating):"");
+  return(!L.started?"Yeni":"%"+L.pct)+(b.rating?" · ★ "+fmtRate(b.rating):"")}
 // shelf order the reader chose; books not in it yet come first, newest first
 function ordered(list){const order=LS.get("rafsira",[]);const pos=new Map(order.map((k,i)=>[k,i]));
   const known=list.filter(b=>pos.has(b.key)).sort((a,b)=>pos.get(a.key)-pos.get(b.key));
@@ -1341,7 +1346,7 @@ async function openBook(key,pre){
   ek=(await ekler.get(key))||{key,marks:[],notes:[]};if(!ek.marks)ek.marks=[];if(!ek.notes)ek.notes=[];
   rasters.clear();ptext.clear();yaziOnPdf.clear();
   lib.hidden=true;reader.hidden=false;app.classList.add("reading");$("tools").hidden=false;
-  for(const id of["btnLib","btnAa"])$(id).hidden=false;$("brand").hidden=true;$("btnTema").hidden=true;$("btnBilgi").hidden=true;
+  for(const id of["btnLib","btnAa"])$(id).hidden=false;$("brand").hidden=true;$("btnTema").hidden=true;$("btnBilgi").hidden=true;$("btnKar").hidden=true;
   $("btnFull").hidden=standalone||!document.documentElement.requestFullscreen;
   $("bookTitle").textContent=cur.name;applyKenar();
   LS.set("son",key);
@@ -1350,7 +1355,7 @@ async function openBook(key,pre){
   flashUI(2500);
 }
 function closeBook(){dropPendingPens(true);$("noteChip").hidden=true;closePanel();hidePop();closeNotes();setTool(null,true);flushEk();app.classList.remove("reading","ui");reader.hidden=true;lib.hidden=false;$("tools").hidden=true;
-  for(const id of["btnLib","btnAa","btnFull","btnAm","btnAp"])$(id).hidden=true;$("brand").hidden=false;$("btnTema").hidden=false;$("btnBilgi").hidden=false;$("bookTitle").textContent="";
+  for(const id of["btnLib","btnAa","btnFull","btnAm","btnAp"])$(id).hidden=true;$("brand").hidden=false;$("btnTema").hidden=false;$("btnBilgi").hidden=false;$("btnKar").hidden=false;$("bookTitle").textContent="";
   LS.set("son",null);if(eng)eng.destroy();eng=null;delete document.documentElement.dataset.kenar;if(cur){try{cur.doc.destroy()}catch{}}cur=null;ek=null;base.textContent="";rasters.clear();ptext.clear();renderShelf();releaseWake()}
 $("btnLib").addEventListener("click",closeBook);
 $("btnTema").addEventListener("click",()=>{tema=tema==="oto"?"gece":tema==="gece"?"gunduz":"oto";LS.set("tema",tema);applyTema();
@@ -2942,11 +2947,20 @@ let rateOpen=false,rateTimer=null;
 function renderRate(){const box=$("nRate");box.textContent="";const m=cur&&cur.meta;if(!m)return;
   if(m.rating==null&&!rateOpen){const b=el("button","ratego","Puan ver ›");b.addEventListener("click",()=>{rateOpen=true;renderRate()});box.append(b);return}
   const row=el("div","rrow","");box.append(row);
-  const lab=el("span","rl","Puanın");const inp=document.createElement("input");inp.type="range";inp.min="1";inp.max="10";inp.step="0.5";inp.value=String(m.rating||5.5);inp.setAttribute("aria-label","Puan, 1 ile 10 arası");
-  const out=el("output","rv",m.rating!=null?fmtRate(m.rating):"–");
-  inp.addEventListener("input",()=>{m.rating=+inp.value;out.textContent=fmtRate(m.rating);clearTimeout(rateTimer);rateTimer=setTimeout(()=>metas.put(m),250)});
+  const lab=el("span","rl","Puanın");
+  // 5 yıldız, yarım yıldız seçilebilir: yıldızın sol yarısı = yarım, sağ yarısı = tam. Saklanan değer 1–10 (yarım yıldız = 1 puan).
+  const st=el("div","stars","");st.tabIndex=0;st.setAttribute("role","slider");st.setAttribute("aria-label","Puan, 5 üzerinden");st.setAttribute("aria-valuemin","0.5");st.setAttribute("aria-valuemax","5");st.setAttribute("aria-valuestep","0.5");
+  const STAR='<svg viewBox="0 0 24 24"><path d="M12 2.8l2.8 5.9 6.4.9-4.6 4.5 1.1 6.4L12 17.4l-5.7 3.1 1.1-6.4L2.8 9.6l6.4-.9z"/></svg>';
+  const sp=[];for(let k=0;k<5;k++){const s=el("span","star","");s.innerHTML=STAR+STAR.replace("<svg",'<svg class="fill"');st.append(s);sp.push(s)}
+  const out=el("output","rv","");
+  const paint=()=>{const v=m.rating!=null?Math.round(m.rating):0;sp.forEach((s,k)=>{const f=Math.max(0,Math.min(2,v-2*k));s.firstChild.nextSibling.style.clipPath="inset(0 "+(100-f*50)+"% 0 0)"});out.textContent=m.rating!=null?fmtRate(m.rating)+" / 5":"–";st.setAttribute("aria-valuenow",m.rating!=null?String(Math.round(m.rating)/2):"0")};
+  const set=v=>{v=Math.max(1,Math.min(10,v));if(m.rating===v)return;m.rating=v;paint();clearTimeout(rateTimer);rateTimer=setTimeout(()=>metas.put(m),250)};
+  const at=e=>{const r=st.getBoundingClientRect();const x=Math.max(0,Math.min(.9999,(e.clientX-r.left)/r.width));set(Math.floor(x*10)+1)};
+  let drag=false;st.addEventListener("pointerdown",e=>{drag=true;try{st.setPointerCapture(e.pointerId)}catch(_){}at(e);e.preventDefault()});
+  st.addEventListener("pointermove",e=>{if(drag)at(e)});st.addEventListener("pointerup",()=>{drag=false});st.addEventListener("pointercancel",()=>{drag=false});
+  st.addEventListener("keydown",e=>{const v=Math.round(m.rating||0);if(e.key==="ArrowRight"||e.key==="ArrowUp"){set(v+1);e.preventDefault()}else if(e.key==="ArrowLeft"||e.key==="ArrowDown"){set(Math.max(1,v-1));e.preventDefault()}});
   const clr=el("button","rclear","Kaldır");clr.addEventListener("click",()=>{delete m.rating;rateOpen=false;metas.put(m);renderRate()});
-  row.append(lab,inp,out,clr)}
+  paint();row.append(lab,st,out,clr)}
 function openNotes(_tab,rate){if(!ek)return;if(cur&&pdfBook()&&ek.marks.some(m=>m.v==="yazi"&&m.t==="pen"))syncYaziOnPdf().then(()=>{if(!notesEl.hidden)renderMarkList()});hidePop();rateOpen=!!rate;renderRate();noteIdx=LS.get("notsayfa:"+cur.key,ek.notes.length-1);curNote();notesEl.hidden=false;
   setNoteMode(noteDraw);renderTabs();renderMarkList();nBody.scrollTop=0;requestAnimationFrame(()=>{sizePaper(true);loadNote()})}
 // every mark in the book, by page: tap to go there, copy to the open note page, or delete
@@ -3291,6 +3305,7 @@ const bkPencere=$("bkPencere"),bkKapa=()=>{bkPencere.hidden=true};
 $("btnYedek").addEventListener("click",()=>{bkDurum();bkPencere.hidden=false});
 $("bkKapat").addEventListener("click",bkKapa);
 $("btnBilgi").addEventListener("click",bkUyari);
+$("btnKar").addEventListener("click",()=>{window.karPop&&window.karPop()});
 bkPencere.addEventListener("pointerdown",e=>{if(e.target===bkPencere)bkKapa()});
 $("btnBackup").addEventListener("click",()=>{bkKapa();bkAl(false)});
 $("btnFull2").addEventListener("click",()=>{bkKapa();bkAl(true)});
@@ -3310,6 +3325,6 @@ function bkAcilis(){bkDurum();let m=null;try{m=sessionStorage.getItem("yedekbitt
 (async()=>{await openIDB();await migrateMeta();await renderShelf();bkAcilis()})();   // the app always opens on the shelf; a book opens where it was left
 })();
 </script>
-<script src="tema/yilbasi.js"></script>
+<script src="tema/orman.js"></script>
 </body>
 </html>
