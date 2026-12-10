@@ -135,6 +135,11 @@ button{font:inherit;color:inherit}
 .bkuyari ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:11px}
 .bkuyari li b{display:block;font-size:15px}
 .bkuyari li span{display:block;font-size:13.5px;line-height:1.45;color:var(--ink-soft)}
+.bkuyari .bkgiris{margin:0 0 12px;line-height:1.5;font-size:14.5px}.bkuyari .bketk{margin:0 0 6px;font-weight:700;font-size:14.5px}
+.bkkutu{border:1px solid var(--rule);background:var(--desk-2);border-radius:12px;padding:9px 12px;margin:0 0 8px}
+.bkkutu b{display:block;color:var(--accent);font-size:15px}.bkkutu span{display:block;font-size:13.5px;line-height:1.45;color:var(--ink-soft)}
+.bkuyari .bknot{margin:2px 0 0;font-size:13px;color:var(--ink-soft)}
+.sendinfo{margin:10px 0 0;font-size:13.5px;line-height:1.5}.sendinfo b{color:var(--accent)}.sendinfo span{display:block;color:var(--ink-soft);margin:0 0 6px}
 .bkstrip{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:12px 14px;border:2px solid var(--hot);border-radius:14px;background:var(--desk-2)}
 .bkstrip[hidden]{display:none}
 .bkstrip p{margin:0;flex:1 1 190px;min-width:0;font-size:14px;line-height:1.4}
@@ -2527,6 +2532,7 @@ function sendSheet(state,o){const d=$("send"),body=$("sendBody"),act=$("sendAct"
   if(state==="busy"){$("sendTitle").textContent="Hazırlanıyor…";const p=document.createElement("p");p.className="busyline";p.textContent=o&&o.msg||"Bir kaç saniye sürebilir.";body.append(p);return}
   if(state==="ready"){$("sendTitle").textContent="Dosya hazır";const p=document.createElement("p");p.innerHTML="<b></b><br><span></span>";p.firstChild.textContent=o.name;p.lastChild.textContent=fmtSize(o.blob.size);body.append(p);
     const file=new File([o.blob],o.name,{type:o.mime});const canShare=!!(navigator.canShare&&(()=>{try{return navigator.canShare({files:[file]})}catch{return false}})());
+    if(o.info){const w=el("div","sendinfo","");if(canShare){w.append(el("b","","Gönder"),el("span","",o.info.gonder))}w.append(el("b","","İndir"),el("span","",o.info.indir),el("span","",o.info.not));body.append(w)}
     btn("ghost","Kapat",()=>{d.hidden=true});btn(canShare?"ghost":"","İndir",()=>{save(o);d.hidden=true});
     if(canShare)btn("","Gönder",async()=>{try{await navigator.share({files:[file],title:o.name});if(o.done)o.done();d.hidden=true}catch(e){if(!e||e.name!=="AbortError"){save(o);d.hidden=true}}});return}
   if(state==="error"){$("sendTitle").textContent=o&&o.title||"Hazırlanamadı";const p=document.createElement("p");p.textContent=o&&o.msg||"Dosya hazırlanamadı.";body.append(p);btn("","Kapat",()=>{d.hidden=true})}}
@@ -3223,16 +3229,13 @@ async function bkSerit(){const box=$("bkStrip");if(!idb){box.hidden=true;return}
 $("bkStripB").addEventListener("click",()=>$("btnRestore").click());
 // shown at every opening until "do not show again" is ticked; the warning button beside "save library" opens it any time
 function bkUyari(){if(document.querySelector(".bkilk"))return;const ov=el("div","veil2 bkilk"),sh=el("div","sheet");sh.setAttribute("role","dialog");sh.setAttribute("aria-modal","true");ov.append(sh);
-  sh.classList.add("bkuyari");sh.append(el("h3","","Dikkat!"));const ol=el("ol","");
+  sh.classList.add("bkuyari");sh.append(el("h3","","Dikkat"));
+  sh.append(el("p","bkgiris","Kitapların, rafların, notların ve profilin yalnızca bu cihazda durur. Tarayıcı verilerini silersen hepsi silinir. Cihaz değiştirirsen yeni cihaza kendiliğinden geçmez."),el("p","bketk","İki çeşit yedek alabilirsin:"));
   for(const[bas,metin]of[
-    ["Tarayıcı verisini silersen","“Çerezler ve site verileri”ni silersen kitapların, rafların, notların ve profilin de silinir."],
-    ["Cihaz değiştirirsen","Kütüphanen yeni cihaza kendiliğinden taşınmaz. Yedek dosyanı yeni cihaza götürüp “Yedek dosyasını yükle”ye bas ve en son aldığın dosyayı seç."],
-    ["Kütüphaneyi kaydet (küçük dosya)","Her oturum sonunda “Kütüphaneyi kaydet”e, sonra “İndir”e bas. Profilin, raf sistemin (renkler, kitap sırası, adlandırmalar, okuma yüzdesi) ve notların kaydedilir. Kitap ve belgelerin dosyaları bu kayıtta yoktur."],
-    ["Kitaplarla tam yedek (büyük dosya)","Kitapların dosyaları da kaydedilir. Yer kaplar; arada bir ve cihaz değiştirmeden önce al, eskisini sil. Bu şekilde kayıt aldığında, cihaza indirdiğin belgeleri silebilirsin. Kopyaları yedekte mevcut."],
-    ["Asıl belgelerini sakla","Eklediğin belgenin bir kopyası uygulamada durur; asıl dosyayı silsen de burada okunur. Ama uygulama verisi silinirse ve tam yedeğin yoksa, asıl dosya olmadan o kitap geri gelmez."],
-    ["Kitap adı","Burada adı değiştirirsen cihazındaki dosyanın adı değişmez."]]){
-    const li=el("li","");li.append(el("b","",bas),el("span","",metin));ol.append(li)}
-  sh.append(ol);
+    ["Kütüphaneyi kaydet","Raflarını, notlarını, işaretlerini ve okuma ilerlemeni saklar. Kitap dosyaları yoktur."],
+    ["Kitaplarla tam yedek","Bunlara kitap dosyalarını da ekler. Daha çok yer kaplar. Ara sıra ve cihaz değiştirmeden önce al."]]){
+    const k=el("div","bkkutu");k.append(el("b","",bas),el("span","",metin));sh.append(k)}
+  sh.append(el("p","bknot","Küçük yedeği geri yüklersen kitapları yeniden eklemen gerekir."));
   const tk=el("label","bktekrar"),kutu=document.createElement("input");kutu.type="checkbox";kutu.checked=!!LS.get("uyarigizle",false);
   tk.append(kutu,document.createTextNode("Bu uyarıyı tekrar gösterme"));sh.append(tk);
   const a=el("div","eact"),kapat=()=>{LS.set("uyarigizle",kutu.checked);ov.remove()};
@@ -3267,7 +3270,8 @@ const bkGun=t=>new Date(t).toLocaleDateString("tr-TR",{day:"numeric",month:"long
 function bkDurum(){const t=LS.get("yedekson",0),tt=LS.get("yedektam",0);$("bkSon").textContent=(t?"Son kayıt: "+bkGun(t):"Henüz kayıt almadın.")+(tt?" · Son tam yedek: "+bkGun(tt):" · Tam yedek yok.");bkSerit()}
 async function bkAl(tam){sendSheet("busy",{msg:tam?"Kitapların da yedek dosyasına konuyor. Büyük kütüphanede biraz sürebilir.":"Kütüphane kaydı hazırlanıyor."});
   try{const{blob,kitap}=await bkOlustur(tam);const d=new Date(),iki=n=>String(n).padStart(2,"0");
-    sendSheet("ready",{blob,name:"BibloSofya-"+(tam?"tam-yedek-":"kutuphane-")+d.getFullYear()+"-"+iki(d.getMonth()+1)+"-"+iki(d.getDate())+".bibloyedek",mime:"application/octet-stream",
+    sendSheet("ready",{blob,name:"BibloSofya-"+(tam?"tam-yedek-":"kutuphane-")+d.getFullYear()+"-"+iki(d.getMonth()+1)+"-"+iki(d.getDate())+".zip",mime:"application/zip",
+      info:{gonder:"Drive, WhatsApp ya da e-posta ile kendine gönder. Yedek başka yerde de dursun.",indir:"Dosya bu cihazın İndirilenler klasörüne kaydedilir.",not:"Bu dosya yalnızca BibloSofya’da açılır. “Yedek dosyasını yükle” ile geri getirirsin."},
       msg:(tam?"Tam yedek indirildi ("+kitap+" kitap, dosyalarıyla).":"Kütüphane kaydı indirildi (kitap dosyaları hariç).")+" “İndirilenler” klasöründe bulursun.",done:()=>{LS.set("yedekson",Date.now());if(tam)LS.set("yedektam",Date.now());bkDurum()}})}
   catch{sendSheet("error",{title:"Kaydedilemedi",msg:"Dosya hazırlanamadı. Cihazda boş yer olduğunu kontrol edip yeniden dene."})}}
 const bkPencere=$("bkPencere"),bkKapa=()=>{bkPencere.hidden=true};
