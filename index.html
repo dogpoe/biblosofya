@@ -396,7 +396,7 @@ button{font:inherit;color:inherit}
 .tbar.bot{bottom:0;padding:12px 14px calc(12px + var(--sb));background:color-mix(in srgb,var(--desk) 90%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:1.5px solid var(--rule);gap:10px}
 .tbar.bot button{flex:1;height:46px;border-radius:14px;border:1.5px solid var(--rule);background:var(--desk-2);color:var(--ink);font:700 15px var(--f-chrome);letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
 .tbar.bot button.dn{background:#B0182F;color:#fff;border-color:#B0182F}.tbar.bot button:disabled{opacity:.4;cursor:default}
-#ask.sel{position:sticky;top:calc(var(--st,0px) + 66px);z-index:30}.tsall{border:1.5px solid var(--rule);background:color-mix(in srgb,var(--desk-2) 70%,transparent);color:var(--accent);border-radius:999px;padding:4px 10px;font:700 11px var(--f-chrome);letter-spacing:.06em;text-transform:uppercase;cursor:pointer;white-space:nowrap;margin-left:auto}#ask .tip{flex-basis:100%;font:500 12px var(--f-body);color:var(--ink-soft)}.carry.arm{animation:arm .62s linear forwards}@keyframes arm{from{box-shadow:0 0 0 0 transparent}to{box-shadow:0 0 0 5px var(--accent)}}
+#ask.sel{position:sticky;top:calc(var(--st,0px) + 66px);z-index:30}.tsall{border:1.5px solid var(--rule);background:color-mix(in srgb,var(--desk-2) 70%,transparent);color:var(--accent);border-radius:999px;padding:4px 10px;font:700 11px var(--f-chrome);letter-spacing:.06em;text-transform:uppercase;cursor:pointer;white-space:nowrap;margin-left:auto}#ask .tip{flex-basis:100%;font:500 12px var(--f-body);color:var(--ink-soft)}.carry.grp{display:flex;align-items:flex-end;gap:3px;transform:translate(-50%,-90%) rotate(-3deg)}.carry.grp .gtag{align-self:center;margin-left:4px;background:var(--accent);color:var(--accent-ink,#fff);border-radius:999px;padding:4px 10px;font:800 14px var(--f-chrome);white-space:nowrap;filter:none}.carry.arm{animation:arm .62s linear forwards}@keyframes arm{from{box-shadow:0 0 0 0 transparent}to{box-shadow:0 0 0 5px var(--accent)}}
 .vol.on .spine{outline:3px solid var(--accent);outline-offset:2px}
 .vol.on::after{content:"✓";position:absolute;top:2px;right:-2px;width:22px;height:22px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font:800 14px/22px sans-serif;text-align:center;z-index:3}
 .brow .ck{display:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--ink-soft);box-sizing:border-box;color:var(--accent-ink);font:800 16px/22px sans-serif;text-align:center}
@@ -941,11 +941,12 @@ async function tsMove(){const mine=myShelves(),list=[{id:"genel",name:"Genel",co
   const n=tsSel.size,s=tsSheet("<h3>"+n+" kitap hangi rafa taşınsın?</h3>");
   for(const t of list){const b=el("button","rw");b.type="button";const d=el("i");d.style.background=t.color||"#5C5F66";b.append(d,document.createTextNode(t.name));b.addEventListener("click",()=>tsMoveTo(t));s.append(b)}
   const c=el("div","acts");const x=el("button","","Vazgeç");x.type="button";x.addEventListener("click",tsSheetOff);c.append(x);s.append(c)}
-async function tsMoveTo(t){const keys=[...tsSel];let free=t.id==="genel"?Infinity:SHELF_MAX-await shelfCount(t.id),moved=0,skip=0;
+async function tsMoveTo(t){const keys=[...tsSel],prev=[];let free=t.id==="genel"?Infinity:SHELF_MAX-await shelfCount(t.id),moved=0,skip=0;
   for(const k of keys){const m=await metas.get(k);if(!m)continue;const cur=myShelves().some(x=>x.id===m.shelf)?m.shelf:"genel";if(cur===t.id)continue;
-    if(free<=0){skip++;continue}free--;if(t.id==="genel")delete m.shelf;else m.shelf=t.id;await metas.put(m);moved++}
+    if(free<=0){skip++;continue}free--;prev.push([k,m.shelf]);if(t.id==="genel")delete m.shelf;else m.shelf=t.id;await metas.put(m);moved++}
   tsOff();await renderShelf();
-  toast(moved?moved+" kitap “"+t.name+"” rafına taşındı."+(skip?" "+skip+" kitap sığmadı.":""):skip?"“"+t.name+"” rafı dolu.":"Seçilen kitaplar zaten bu rafta.")}
+  const undo=async()=>{for(const[k,sh]of prev){const m=await metas.get(k);if(!m)continue;if(sh==null)delete m.shelf;else m.shelf=sh;await metas.put(m)}await renderShelf();toast("Taşıma geri alındı.")};
+  if(moved)toast(moved+" kitap “"+t.name+"” rafına taşındı."+(skip?" "+skip+" kitap sığmadı.":""),{label:"Geri al",fn:undo});else toast(skip?"“"+t.name+"” rafı dolu.":"Seçilen kitaplar zaten bu rafta.")}
 function tsAskDel(){const n=tsSel.size,s=tsSheet("<h3>Kaldır</h3><p>"+n+" kitap raftan kaldırılsın mı? Dosyaları ve notları da silinir. Hemen ardından “Geri getir” ile vazgeçebilirsin.</p>");
   const c=el("div","acts");const v=el("button","","Vazgeç");v.type="button";v.addEventListener("click",tsSheetOff);const k=el("button","dn","Kaldır");k.type="button";k.addEventListener("click",tsDel);c.append(v,k);s.append(c)}
 async function tsDel(){const keys=[...tsSel],back=[];for(const k of keys){const rec=await books.get(k),m=await metas.get(k);back.push([rec,m]);await books.del(k);await metas.del(k)}
@@ -984,8 +985,12 @@ function pickBook(e,b){clearTimeout(pickT);if(!coarse&&e&&(e.ctrlKey||e.metaKey)
   if(coarse||e.detail===0){ask.hidden=true;openBook(b.key);return}
   if(e.detail>=2){ask.hidden=true;openBook(b.key);return}
   pickT=setTimeout(()=>askRemove(b),260)}
-function startDrag(v,b,id,x,y){ask.hidden=true;const g=v.querySelector(".spine").cloneNode(true);g.classList.add("carry");
+function startDrag(v,b,id,x,y){if(!tsSel)ask.hidden=true;let g=v.querySelector(".spine").cloneNode(true);g.classList.add("carry");
   for(const p of["--w","--h","--c","--fg"])g.style.setProperty(p,v.style.getPropertyValue(p));
+  // several books selected: carry all of them side by side (five at most, then a "+N" tag)
+  if(tsSel&&tsSel.has(b.key)&&tsSel.size>1){const vs=[...document.querySelectorAll(".vol")].filter(q=>tsSel.has(q.dataset.key)&&q!==v);vs.unshift(v);const w=document.createElement("div");w.className="carry grp";
+    for(const q of vs.slice(0,5)){const c=q.querySelector(".spine").cloneNode(true);for(const p of["--w","--h","--c","--fg"])c.style.setProperty(p,q.style.getPropertyValue(p));w.append(c)}
+    const more=tsSel.size-Math.min(vs.length,5);const tag=document.createElement("span");tag.className="gtag";tag.textContent=more>0?"+"+more:tsSel.size+" kitap";w.append(tag);g=w;for(const q of vs)q.classList.add("moving")}
   g.style.left=x+"px";g.style.top=y+"px";document.body.append(g);v.classList.add("moving");v.dataset.skip="1";
   try{v.setPointerCapture(id)}catch{}drag={v,b,g,box:v.parentElement,from:v.parentElement,x0:x,y0:y,moved:false};const dd=drag;if(!tsSel){g.classList.add("arm");dd.hold=setTimeout(()=>{if(drag!==dd||dd.moved)return;drag=null;g.remove();v.classList.remove("moving");setTimeout(()=>{delete v.dataset.skip},350);dd.box.classList.remove("dropto");tsOn(b.key)},620)}if(navigator.vibrate)try{navigator.vibrate(12)}catch{}}
 function moveDrag(e){const d=drag;d.g.style.left=e.clientX+"px";d.g.style.top=e.clientY+"px";if(Math.hypot(e.clientX-d.x0,e.clientY-d.y0)>10)d.moved=true;
@@ -996,7 +1001,7 @@ function moveDrag(e){const d=drag;d.g.style.left=e.clientX+"px";d.g.style.top=e.
     const nt=row.querySelector(".dropnote");if(nt)nt.remove();const more=row.querySelector(".more");more?more.before(d.v):row.append(d.v)}
   if(row===d.from)d.from.classList.remove("dropto");
   if(t&&t!==d.v&&t.parentElement===d.box){const r=t.getBoundingClientRect();if(e.clientX<r.left+r.width/2)t.before(d.v);else t.after(d.v)}}
-function endDrag(e){const d=drag;drag=null;clearTimeout(d.hold);d.g.remove();d.v.classList.remove("moving");
+function endDrag(e){const d=drag;drag=null;clearTimeout(d.hold);d.g.remove();document.querySelectorAll(".vol.moving").forEach(x=>x.classList.remove("moving"));d.v.classList.remove("moving");
   setTimeout(()=>{delete d.v.dataset.skip},350);
   d.box.classList.remove("dropto");
   if(d.moved){saveOrder(d.box);const to=d.box.dataset.group;if(to&&to!==d.from.dataset.group){if(tsSel&&tsSel.has(d.b.key))tsMoveTo({id:to,name:shelfById(to).name});else setShelf(d.b,to).then(renderShelf)}}
@@ -3233,9 +3238,11 @@ addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(async()=>{placeFoo
   if(busy)return;syncPanel();const m=modeFor();if(m!==mode){await setMode(m);return}
   if(eng.track)eng.track();busy=true;try{await eng.relayout()}finally{busy=false}updateUI()},200)});
 
-let tt=null;function toast(m,act){const t=$("toast");t.textContent=m;t.hidden=false;clearTimeout(tt);
-  if(act){const b=document.createElement("button");b.textContent=act.label;b.addEventListener("click",()=>{t.hidden=true;act.fn()});t.append(b)}
-  tt=setTimeout(()=>t.hidden=true,act?6000:3200)}
+let tt=null,tc=null;function toast(m,act){const t=$("toast");t.textContent=m;t.hidden=false;clearTimeout(tt);clearInterval(tc);
+  if(act){const b=document.createElement("button");let left=6;const lab=()=>{b.textContent=act.label+" ("+left+")"};lab();
+    b.addEventListener("click",()=>{clearInterval(tc);t.hidden=true;act.fn()});t.append(b);
+    tc=setInterval(()=>{left--;if(left<=0){clearInterval(tc);t.hidden=true}else lab()},1000)}
+  else tt=setTimeout(()=>t.hidden=true,3200)}
 
 /* ============ backup: the whole library in one file, and back ============ */
 // file: a first line, then records of [4 bytes header length][header JSON][binary parts]; the last record says how many came before
