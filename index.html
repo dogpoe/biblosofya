@@ -1777,9 +1777,9 @@ function scrollEngine(){
     async init(){if(cropOn&&!cur.crop)await measureCrop();await E.layout()},
     track(){cur.pdfPage=E.page;cur.para=null},
     async layout(){
-      const pg=await cur.doc.getPage(1);const v=pg.getViewport({scale:1});const cb=cropBox();
+      const cb=cropBox();
       const w=Math.floor(Math.min(sc.clientWidth-(coarse||innerWidth<700?8:40),1600));   // on a computer the page spreads across the screen
-      const h=Math.floor(w*(v.height*(cb.y1-cb.y0))/(v.width*(cb.x1-cb.x0)));
+      const h=Math.floor(w*await tallestAspect(cb));   // as tall as the tallest page: a short cover must not cut the foot of the other pages
       geo={w,h,cb,dpr:Math.min(devicePixelRatio||1,2.5),pad:parseFloat(getComputedStyle(sc).paddingTop)||0};
       if(els.length!==E.total){sc.textContent="";els=[];const f=document.createDocumentFragment();
         for(let i=1;i<=E.total;i++){const d=document.createElement("div");d.className="spage";d.dataset.n=i;els.push(d);f.append(d)}sc.append(f)}
@@ -1813,6 +1813,11 @@ function scrollEngine(){
   return E;
 }
 
+// height / width of the tallest page of the book (after trimming the margins); the pages are read in small batches
+async function tallestAspect(cb){const c0=cur;if(cur.asp)return cur.asp;const N=cur.pdfTotal;let m=0;
+  for(let a=1;a<=N;a+=40){const ps=[];for(let i=a;i<=Math.min(N,a+39);i++)ps.push(c0.doc.getPage(i).then(pg=>{const v=pg.getViewport({scale:1});return(v.height*(cb.y1-cb.y0))/(v.width*(cb.x1-cb.x0))}).catch(()=>0));
+    for(const r of await Promise.all(ps))if(r>m)m=r;if(cur!==c0)return m||1.4}
+  return cur.asp=m||1.4}
 async function measureCrop(){
   const c0=cur;if(!c0)return;
   // look at pages spread over the whole book (not three): a page that ends early must not decide where the bottom of every page is
