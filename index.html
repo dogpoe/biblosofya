@@ -1408,7 +1408,7 @@ async function openBook(key,pre){
   const total=isPdf?doc.numPages:rec.pages;
   const pic=isPdf?await detectPic(doc,key):false;
   let noCopy=false;if(isPdf){try{const pm=await doc.getPermissions();const COPY=(pdfjs.PermissionFlag&&pdfjs.PermissionFlag.COPY)||16;noCopy=!!(pm&&!pm.includes(COPY))}catch{}}
-  cur={key,pic,noCopy,kind:isPdf?"pdf":rec.kind,name:meta.name||rec.name,meta,doc,rec,pdfTotal:total,pdfPage:Math.min(Math.max(1,pos.page||1),total),para:pos.para,crop:LS.get("kirpkutu:"+key,null)};
+  cur={key,pic,noCopy,kind:isPdf?"pdf":rec.kind,name:meta.name||rec.name,meta,doc,rec,pdfTotal:total,pdfPage:Math.min(Math.max(1,pos.page||1),total),para:pos.para,crop:(c=>c&&c.v===2?c:null)(LS.get("kirpkutu:"+key,null))};
   ek=(await ekler.get(key))||{key,marks:[],notes:[]};if(!ek.marks)ek.marks=[];if(!ek.notes)ek.notes=[];
   rasters.clear();ptext.clear();yaziOnPdf.clear();
   lib.hidden=true;reader.hidden=false;app.classList.add("reading");$("tools").hidden=false;
@@ -1815,7 +1815,8 @@ function scrollEngine(){
 
 async function measureCrop(){
   const c0=cur;if(!c0)return;
-  const n=cur.pdfTotal,picks=[...new Set([Math.round(n*.3),Math.round(n*.5),Math.round(n*.7)].map(x=>Math.min(Math.max(1,x),n)))];
+  // look at pages spread over the whole book (not three): a page that ends early must not decide where the bottom of every page is
+  const n=cur.pdfTotal,K=Math.min(n,14),picks=[...new Set(Array.from({length:K},(_,i)=>Math.min(Math.max(1,Math.round(1+(n-1)*(i+.5)/K)),n)))];
   let box=null;
   for(const pn of picks){try{
     const pg=await cur.doc.getPage(pn);const vp=pg.getViewport({scale:300/pg.getViewport({scale:1}).width});
@@ -1830,7 +1831,7 @@ async function measureCrop(){
   }catch{}}
   if(cur!==c0)return;   // the book was closed meanwhile
   if(!box||(box.x1-box.x0)<.3||(box.y1-box.y0)<.3){cur.crop={x0:0,y0:0,x1:1,y1:1};return}
-  cur.crop={x0:Math.max(0,box.x0-.025),y0:Math.max(0,box.y0-.02),x1:Math.min(1,box.x1+.025),y1:Math.min(1,box.y1+.02)};
+  cur.crop={x0:Math.max(0,box.x0-.025),y0:Math.max(0,box.y0-.02),x1:Math.min(1,box.x1+.025),y1:Math.min(1,box.y1+.03),v:2};
   LS.set("kirpkutu:"+cur.key,cur.crop);
 }
 
