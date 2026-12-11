@@ -1,13 +1,15 @@
 /* Orman arka planı: gece/gündüz seçimi + sakin, derinlikli kar (yalnız kütüphane ekranında) */
-(()=>{const h=document.documentElement,lib=document.getElementById("library"),rd=document.getElementById("reader");
+/* HAVA: "kar" (yayındaki) ya da "yagmur" (yedek: yağmurlu orman). Yayınlamak için aşağıdaki varsayılanı değiştirmek yeter. */
+(()=>{const HAVA=window.HAVA||"kar",YAG=HAVA==="yagmur",AD=YAG?"Yağmur":"Kar";
+  const h=document.documentElement,lib=document.getElementById("library"),rd=document.getElementById("reader");
   const arka=document.createElement("div");arka.id="arka";arka.setAttribute("aria-hidden","true");document.body.prepend(arka);
-  const gece=()=>{h.classList.toggle("ormG",/dark/.test(getComputedStyle(h).colorScheme))};
+  h.dataset.hava=HAVA;const gece=()=>{h.classList.toggle("ormG",/dark/.test(getComputedStyle(h).colorScheme))};
   gece();new MutationObserver(gece).observe(h,{attributes:true,attributeFilter:["data-tema","data-kenar"]});
   try{matchMedia("(prefers-color-scheme:dark)").addEventListener("change",gece)}catch(e){}
   const c=document.createElement("canvas");c.id="kar";c.setAttribute("aria-hidden","true");arka.after(c);
   const x=c.getContext("2d");let W=0,H=0,fl=[],son=0,calis=false;
   // kar seviyeleri: [ad, hız çarpanı, yoğunluk çarpanı]; 0 = kapalı
-  const SEV=window.KAR_SEV||[["Kar kapalı",0,0],["Çok sakin",.3,.35],["Sakin",1,1],["Orta",1.5,1.6],["Yoğun",2.2,2.4]];
+  const SEV=window.KAR_SEV||(YAG?[["Yağmur kapalı",0,0],["Çok sakin",.7,.35],["Sakin",.9,1],["Orta",1.15,1.6],["Yoğun",1.4,2.4]]:[["Kar kapalı",0,0],["Çok sakin",.3,.35],["Sakin",1,1],["Orta",1.5,1.6],["Yoğun",2.2,2.4]]);
   let sev=2;try{const v=parseInt(localStorage.getItem("karsev"));if(v>=0&&v<SEV.length)sev=v}catch(e){}
   const azalt=matchMedia("(prefers-reduced-motion:reduce)").matches;
   // yumuşak beyaz top: bir kez çizilir, sonra damgalanır
@@ -16,11 +18,21 @@
   // derinlik: uzak=küçük/yavaş/keskin/çok, yakın=büyük/hızlı/yumuşak/az
   const kat=[{s:top(.6,.5),r:[1.1,2.4],v:[10,18],b:1100},{s:top(.85,.55),r:[2.6,4.6],v:[22,34],b:3800},{s:top(.6,.25),r:[6,11],v:[48,70],b:19000}];
   const yeni=(k,y)=>({k,x:Math.random()*W,y:y===undefined?Math.random()*H:y,r:k.r[0]+Math.random()*(k.r[1]-k.r[0]),v:k.v[0]+Math.random()*(k.v[1]-k.v[0]),t:Math.random()*6.28,w:.3+Math.random()*.5});
-  const ciz=dt=>{x.clearRect(0,0,W,H);const ol=Math.sqrt(Math.max(W,H)/900);
+  // yağmur: ince eğik çizgiler (iki hız katmanı) + vadide yavaş kayan sis
+  let dr=[],sis=[];
+  const yeniD=y=>({x:Math.random()*(W+120),y:y===undefined?Math.random()*H:y,l:14+Math.random()*20,v:520+Math.random()*380,a:.18+Math.random()*.32,w:.6+Math.random()*.7});
+  const cizY=dt=>{x.clearRect(0,0,W,H);const N=h.classList.contains("ormG"),col=N?"150,170,205":"235,240,245",dcol=N?"185,200,225":"235,242,250",sp=SEV[sev][1];
+    for(const m of sis){if(dt){m.x+=m.v*dt*sp;if(m.x>W+m.r)m.x=-m.r;if(m.x<-m.r)m.x=W+m.r}
+      const g=x.createRadialGradient(m.x,m.y,0,m.x,m.y,m.r);g.addColorStop(0,"rgba("+col+","+m.a+")");g.addColorStop(1,"rgba("+col+",0)");x.fillStyle=g;x.fillRect(m.x-m.r,m.y-m.r,m.r*2,m.r*2)}
+    x.lineCap="round";for(const r of dr){if(dt){r.y+=r.v*dt*sp;r.x-=r.v*dt*sp*.16;if(r.y>H+40){r.y=-40;r.x=Math.random()*(W+120)}}
+      x.strokeStyle="rgba("+dcol+","+r.a+")";x.lineWidth=r.w;x.beginPath();x.moveTo(r.x,r.y);x.lineTo(r.x+r.l*.16,r.y-r.l);x.stroke()}};
+  const olcY=()=>{dr=[];const n=Math.min(Math.round(W*H/2080*SEV[sev][2]),650);for(let i=0;i<n;i++)dr.push(yeniD());
+    sis=Array.from({length:7},(_,i)=>({x:Math.random()*W,y:H*(.45+Math.random()*.5),r:140+Math.random()*120,v:(4+Math.random()*8)*(i%2?1:-1),a:.10+Math.random()*.12}))};
+  const ciz=dt=>{if(YAG)return cizY(dt);x.clearRect(0,0,W,H);const ol=Math.sqrt(Math.max(W,H)/900);
     for(const p of fl){if(dt){p.y+=p.v*SEV[sev][1]*dt;p.t+=dt*p.w*SEV[sev][1];p.x+=Math.sin(p.t)*p.k.v[0]*.5*SEV[sev][1]*dt;if(p.y>H+14)Object.assign(p,yeni(p.k,-14));if(p.x>W+14)p.x=-14;if(p.x<-14)p.x=W+14}
       const r=p.r*ol;x.drawImage(p.k.s,p.x-r,p.y-r,r*2,r*2)}};
   const olc=()=>{const D=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;c.width=W*D;c.height=H*D;x.setTransform(D,0,0,D,0,0);
-    fl=[];for(const k of kat){const n=Math.min(Math.round(W*H/k.b*SEV[sev][2]),700);for(let i=0;i<n;i++)fl.push(yeni(k))}ciz(0)};
+    if(YAG){olcY();ciz(0);return}fl=[];for(const k of kat){const n=Math.min(Math.round(W*H/k.b*SEV[sev][2]),700);for(let i=0;i<n;i++)fl.push(yeni(k))}ciz(0)};
   const gorunur=()=>sev>0&&!document.hidden&&!lib.hidden&&rd.hidden;
   const kare=t=>{if(!gorunur()){calis=false;return}requestAnimationFrame(kare);const dt=Math.min(.05,(t-son)/1000);son=t;ciz(dt)};
   const basla=()=>{if(azalt||calis||!gorunur())return;calis=true;son=performance.now();requestAnimationFrame(kare)};
@@ -28,9 +40,10 @@
   new MutationObserver(basla).observe(rd,{attributes:true,attributeFilter:["hidden"]});
   new MutationObserver(basla).observe(lib,{attributes:true,attributeFilter:["hidden"]});
   // ayar kutusu: kar simgesine dokununca açılır (puan ver çubuğu gibi)
-  const flake='<svg viewBox="0 0 24 24" aria-hidden="true">'+[0,60,120,180,240,300].map(r=>'<path transform="rotate('+r+' 12 12)" d="M12 12V2.6M12 6.6l-2.6-2M12 6.6l2.6-2"/>').join("")+'</svg>';
-  const pop=document.createElement("div");pop.id="karPop";pop.hidden=true;pop.setAttribute("role","group");pop.setAttribute("aria-label","Kar yoğunluğu");
-  pop.innerHTML='<div class="kptit">Kar</div><div class="kpsira"><button type="button" data-s="0" aria-label="Kar kapalı" class="kp0"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'+[1,2,3,4].map(i=>'<button type="button" data-s="'+i+'" aria-label="'+SEV[i][0]+'">'+flake+'</button>').join("")+'</div><div class="kpad" id="kpad"></div>';
+  const damla='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2c3 3.8 5.2 6.6 5.2 9.4a5.2 5.2 0 0 1-10.4 0c0-2.8 2.2-5.6 5.2-9.4z"/></svg>';
+  const flake=YAG?damla:'<svg viewBox="0 0 24 24" aria-hidden="true">'+[0,60,120,180,240,300].map(r=>'<path transform="rotate('+r+' 12 12)" d="M12 12V2.6M12 6.6l-2.6-2M12 6.6l2.6-2"/>').join("")+'</svg>';
+  const pop=document.createElement("div");pop.id="karPop";pop.hidden=true;pop.setAttribute("role","group");pop.setAttribute("aria-label",AD+(YAG?" sıklığı":" yoğunluğu"));
+  pop.innerHTML='<div class="kptit">'+AD+'</div><div class="kpsira"><button type="button" data-s="0" aria-label="'+SEV[0][0]+'" class="kp0"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'+[1,2,3,4].map(i=>'<button type="button" data-s="'+i+'" aria-label="'+SEV[i][0]+'">'+flake+'</button>').join("")+'</div><div class="kpad" id="kpad"></div>';
   document.body.append(pop);
   const isaret=()=>{pop.querySelectorAll("button").forEach(b=>{const n=+b.dataset.s;b.classList.toggle("on",n>0&&n<=sev);b.classList.toggle("sec",n===sev);b.setAttribute("aria-pressed",n===sev)});document.getElementById("kpad").textContent=SEV[sev][0]};
   const konum=()=>{const b=document.getElementById("btnKar");if(!b)return;const r=b.getBoundingClientRect(),w=pop.offsetWidth;pop.style.top=Math.round(r.bottom+8)+"px";pop.style.left=Math.max(8,Math.min(innerWidth-w-8,Math.round(r.left+r.width/2-w/2)))+"px"};
@@ -40,6 +53,7 @@
   document.addEventListener("pointerdown",e=>{if(!pop.hidden&&!e.target.closest("#karPop,#btnKar"))kapat()},true);
   document.addEventListener("keydown",e=>{if(e.key==="Escape")kapat()});addEventListener("resize",()=>{if(!pop.hidden)konum()});
   new MutationObserver(()=>{if(!gorunur())kapat()}).observe(rd,{attributes:true,attributeFilter:["hidden"]});
-  window.karDegis=n=>{sev=n;try{localStorage.setItem("karsev",sev)}catch(e){}olc();basla();const b=document.getElementById("btnKar");if(b){b.dataset.sev=sev;b.title=b.ariaLabel="Kar: "+SEV[sev][0]}isaret();return SEV[sev][0]};
+  window.karDegis=n=>{sev=n;try{localStorage.setItem("karsev",sev)}catch(e){}olc();basla();const b=document.getElementById("btnKar");if(b){b.dataset.sev=sev;b.title=b.ariaLabel=AD+": "+SEV[sev][0]}isaret();return SEV[sev][0]};
+  if(YAG){const b=document.getElementById("btnKar");if(b){b.innerHTML=damla;b.setAttribute("aria-label","Yağmur")}}
   window.karDegis(sev);
 })();

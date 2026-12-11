@@ -98,3 +98,9 @@ html .rafgrid .lsec .case{
 html.ormG .rafgrid .lsec .case{--tahta-ust:transparent;--tahta-ust2:transparent;--tahta-on:rgba(78,48,24,.62);--tahta-on2:rgba(34,19,8,.82);--golge:rgba(0,0,0,.34);--ustgolge:rgba(0,0,0,.30)}
 /* kitaplar: biraz derinlik */
 html .rafgrid .spine{box-shadow:3px 2px 5px rgba(0,0,0,.30),inset 0 2px 0 rgba(255,255,255,.22),inset -2px 0 0 rgba(0,0,0,.10)}
+
+/* ===== yedek: yağmurlu orman (yalnız orman.js içinde HAVA="yagmur" ise etkin) ===== */
+html[data-hava="yagmur"]{--arka:url(arka/yagmur-gun-dik.webp)}
+html[data-hava="yagmur"].ormG{--arka:url(arka/yagmur-gece-dik.webp)}
+@media (orientation:landscape) and (min-width:700px){html[data-hava="yagmur"]{--arka:url(arka/yagmur-gun-yat.webp)}html[data-hava="yagmur"].ormG{--arka:url(arka/yagmur-gece-yat.webp)}}
+html[data-hava="yagmur"] #btnKar svg{fill:none}
