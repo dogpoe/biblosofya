@@ -389,6 +389,30 @@ button{font:inherit;color:inherit}
 .npaper.draw textarea{pointer-events:none}
 
 .hint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--veil);color:var(--ink);border-radius:12px;padding:12px 16px;font-size:14px;z-index:6;max-width:min(320px,80%);text-align:center;pointer-events:none}
+.tbar{position:fixed;left:0;right:0;z-index:38;display:flex;align-items:center;gap:8px;padding:10px 14px;font:700 15px var(--f-chrome,sans-serif);letter-spacing:.04em}.tbar[hidden]{display:none}
+.tbar.top{top:0;padding-top:calc(10px + var(--st));background:color-mix(in srgb,var(--desk) 86%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1.5px solid var(--rule)}
+.tbar.top b{flex:1;font-size:17px;color:var(--ink)}
+.tbar.top button{border:0;background:none;color:var(--accent);font:700 14px var(--f-chrome);letter-spacing:.06em;text-transform:uppercase;padding:8px;cursor:pointer}
+.tbar.bot{bottom:0;padding:12px 14px calc(12px + var(--sb));background:color-mix(in srgb,var(--desk) 90%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:1.5px solid var(--rule);gap:10px}
+.tbar.bot button{flex:1;height:46px;border-radius:14px;border:1.5px solid var(--rule);background:var(--desk-2);color:var(--ink);font:700 15px var(--f-chrome);letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+.tbar.bot button.dn{background:#B0182F;color:#fff;border-color:#B0182F}.tbar.bot button:disabled{opacity:.4;cursor:default}
+body.secmod #library{padding-bottom:104px}body.secmod .app>.bar{visibility:hidden}
+.vol.on .spine{outline:3px solid var(--accent);outline-offset:2px}
+.vol.on::after{content:"✓";position:absolute;top:2px;right:-2px;width:22px;height:22px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font:800 14px/22px sans-serif;text-align:center;z-index:3}
+.brow .ck{display:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--ink-soft);box-sizing:border-box;color:var(--accent-ink);font:800 16px/22px sans-serif;text-align:center}
+body.secmod .brow{grid-template-columns:26px 10px 1fr}body.secmod .brow .ck{display:block}body.secmod .brow .mn{display:none}
+.brow.on{outline:2.5px solid var(--accent);outline-offset:-2px;background:color-mix(in srgb,var(--accent) 16%,transparent)!important}
+.brow.on .ck{background:var(--accent);border-color:var(--accent)}
+.scrim{position:fixed;inset:0;z-index:45;background:rgba(10,14,16,.45)}.scrim[hidden]{display:none}
+.msheet{position:fixed;left:0;right:0;bottom:0;z-index:50;max-height:80vh;overflow:auto;background:var(--desk);color:var(--ink);border-radius:22px 22px 0 0;padding:16px 16px calc(22px + var(--sb));box-shadow:0 -10px 40px rgba(0,0,0,.3)}.msheet[hidden]{display:none}
+@media (min-width:640px){.msheet{left:50%;right:auto;width:420px;transform:translateX(-50%)}}
+.msheet h3{margin:0 0 10px;font:800 15px var(--f-chrome);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft)}
+.msheet p{margin:0 0 14px;font:500 15px/1.4 var(--f-body)}
+.msheet .rw{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;text-align:left;padding:12px;border-radius:12px;font:700 16px var(--f-body);color:var(--ink);cursor:pointer}
+.msheet .rw:hover{background:var(--desk-2)}.msheet .rw i{width:16px;height:16px;border-radius:50%;flex:none}
+.msheet .rw small{margin-left:auto;font:600 12px var(--f-body);color:var(--ink-soft)}
+.msheet .acts{display:flex;gap:10px}.msheet .acts button{flex:1;height:46px;border-radius:14px;border:1.5px solid var(--rule);background:var(--desk-2);color:var(--ink);font:700 15px var(--f-chrome);letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+.msheet .acts button.dn{background:#B0182F;color:#fff;border-color:#B0182F}
 .toast{position:fixed;left:50%;bottom:calc(76px + var(--sb));transform:translateX(-50%);background:var(--ink);color:var(--desk);padding:10px 16px;border-radius:10px;font-size:14px;z-index:40;max-width:calc(100% - 32px);box-shadow:0 8px 24px -8px var(--shadow)}
 @media (prefers-reduced-motion:reduce){.bar,.foot,.tools,.switch::after{transition:none}}
 /* the reader's page and ink colours (Aa menu) */
@@ -581,7 +605,7 @@ button{font:inherit;color:inherit}
           <div class="lhr"><button class="btn small ghost" id="btnShelves">Raf ekle / düzenle</button><div class="seg mini" role="group" aria-label="Kitaplık görünümü">
             <button data-lib="raf">Raf</button>
             <button data-lib="liste">Liste</button>
-          </div></div>
+          </div><button class="btn small ghost" id="btnSec">Seç</button></div>
         </div>
         <div class="ask" id="ask" hidden></div>
         <div class="dhead" id="libDHead" hidden></div>
@@ -708,6 +732,9 @@ button{font:inherit;color:inherit}
   </div>
 </div>
 <div class="toast" id="toast" hidden></div>
+<div class="tbar top" id="secTop" hidden><b id="secN"></b><button type="button" id="secAll">Tümünü seç</button><button type="button" id="secX">Vazgeç</button></div>
+<div class="tbar bot" id="secBot" hidden><button type="button" id="secTasi">Rafa taşı</button><button type="button" class="dn" id="secKaldir">Kaldır</button></div>
+<div class="scrim" id="secScrim" hidden></div><div class="msheet" id="secSheet" hidden role="dialog" aria-modal="true"></div>
 
 <script src="lib/pdf.min.js"></script>
 <script>
@@ -894,7 +921,30 @@ function ordered(list){const order=LS.get("rafsira",[]);const pos=new Map(order.
 function saveOrder(box){const keys=[...box.querySelectorAll(".vol")].map(v=>v.dataset.key),set=new Set(keys);
   const order=LS.get("rafsira",[]).filter(k=>k);for(const k of keys)if(!order.includes(k))order.push(k);
   const slots=[];order.forEach((k,i)=>{if(set.has(k))slots.push(i)});keys.forEach((k,j)=>{order[slots[j]]=k});LS.set("rafsira",order)}
-function volEl(b){const L=bookLook(b);const v=document.createElement("button");v.className="vol";v.dataset.key=b.key;
+/* toplu seçme: "Seç" ile kitaplara dokunarak işaretle, sonra hepsini başka rafa taşı ya da kaldır */
+let tsSel=null;
+function tsUpdate(){$("secN").textContent=tsSel.size?tsSel.size+" kitap seçili":"Kitap seçmek için dokun";$("secTasi").disabled=$("secKaldir").disabled=!tsSel.size}
+function tsToggle(key){if(tsSel.has(key))tsSel.delete(key);else tsSel.add(key);document.querySelectorAll(".vol,.brow").forEach(x=>{if(x.dataset.key===key)x.classList.toggle("on",tsSel.has(key))});tsUpdate()}
+function tsOn(){tsSel=new Set();ask.hidden=true;document.body.classList.add("secmod");$("secTop").hidden=false;$("secBot").hidden=false;tsUpdate();window.scrollTo(window.scrollX,window.scrollY)}
+function tsOff(){tsSel=null;document.body.classList.remove("secmod");$("secTop").hidden=true;$("secBot").hidden=true;tsSheetOff();document.querySelectorAll(".vol.on,.brow.on").forEach(x=>x.classList.remove("on"))}
+function tsSheetOff(){$("secScrim").hidden=true;$("secSheet").hidden=true}
+function tsSheet(html){const s=$("secSheet");s.innerHTML=html;$("secScrim").hidden=false;s.hidden=false;return s}
+function tsAll(){const keys=[...new Set([...document.querySelectorAll(".vol,.brow")].map(x=>x.dataset.key).filter(Boolean))];const all=keys.length&&keys.every(k=>tsSel.has(k));for(const k of keys)if(all===tsSel.has(k))tsToggle(k)}
+async function tsMove(){const mine=myShelves(),list=[{id:"genel",name:"Genel",color:"#5C5F66"},...mine];
+  const n=tsSel.size,s=tsSheet("<h3>"+n+" kitap hangi rafa taşınsın?</h3>");
+  for(const t of list){const b=el("button","rw");b.type="button";const d=el("i");d.style.background=t.color||"#5C5F66";b.append(d,document.createTextNode(t.name));b.addEventListener("click",()=>tsMoveTo(t));s.append(b)}
+  const c=el("div","acts");const x=el("button","","Vazgeç");x.type="button";x.addEventListener("click",tsSheetOff);c.append(x);s.append(c)}
+async function tsMoveTo(t){const keys=[...tsSel];let free=t.id==="genel"?Infinity:SHELF_MAX-await shelfCount(t.id),moved=0,skip=0;
+  for(const k of keys){const m=await metas.get(k);if(!m)continue;const cur=myShelves().some(x=>x.id===m.shelf)?m.shelf:"genel";if(cur===t.id)continue;
+    if(free<=0){skip++;continue}free--;if(t.id==="genel")delete m.shelf;else m.shelf=t.id;await metas.put(m);moved++}
+  tsOff();await renderShelf();
+  toast(moved?moved+" kitap “"+t.name+"” rafına taşındı."+(skip?" "+skip+" kitap sığmadı.":""):skip?"“"+t.name+"” rafı dolu.":"Seçilen kitaplar zaten bu rafta.")}
+function tsAskDel(){const n=tsSel.size,s=tsSheet("<h3>Kaldır</h3><p>"+n+" kitap raftan kaldırılsın mı? Dosyaları ve notları da silinir. Hemen ardından “Geri getir” ile vazgeçebilirsin.</p>");
+  const c=el("div","acts");const v=el("button","","Vazgeç");v.type="button";v.addEventListener("click",tsSheetOff);const k=el("button","dn","Kaldır");k.type="button";k.addEventListener("click",tsDel);c.append(v,k);s.append(c)}
+async function tsDel(){const keys=[...tsSel],back=[];for(const k of keys){const rec=await books.get(k),m=await metas.get(k);back.push([rec,m]);await books.del(k);await metas.del(k)}
+  tsOff();await renderShelf();
+  toast(keys.length+" kitap raftan kaldırıldı.",{label:"Geri getir",fn:async()=>{for(const[rec,m]of back){if(rec)await books.put(rec);if(m)await metas.put(m)}renderShelf()}})}
+function volEl(b){const L=bookLook(b);const v=document.createElement("button");v.className="vol";v.dataset.key=b.key;if(tsSel&&tsSel.has(b.key))v.classList.add("on");
   v.setAttribute("aria-label",b.name+", "+progressText(b,L));
   const w=Math.round(Math.min(58,Math.max(34,30+(b.pages||100)/12))),h=150; // every spine stands the same height; only its thickness follows the page count
   v.style.setProperty("--w",w+"px");v.style.setProperty("--h",h+"px");v.style.setProperty("--c",L.col);v.style.setProperty("--fg",L.fg);
@@ -911,7 +961,7 @@ function fitTitle(st){const sp=st.parentElement;const H=sp.clientHeight-28,W=sp.
 let drag=null;
 // with a mouse the book moves as soon as it is dragged; with a finger it is held a moment first (so the shelf can still scroll)
 function bindVol(v,b){let timer=null,sx=0,sy=0,mdown=null;
-  v.addEventListener("pointerdown",e=>{if(e.button>0)return;sx=e.clientX;sy=e.clientY;clearTimeout(timer);
+  v.addEventListener("pointerdown",e=>{if(e.button>0||tsSel)return;sx=e.clientX;sy=e.clientY;clearTimeout(timer);
     if(e.pointerType==="mouse"){mdown=e.pointerId;return}
     timer=setTimeout(()=>{startDrag(v,b,e.pointerId,sx,sy)},380)});
   v.addEventListener("pointermove",e=>{
@@ -923,7 +973,7 @@ function bindVol(v,b){let timer=null,sx=0,sy=0,mdown=null;
   v.addEventListener("click",e=>{if(v.dataset.skip){delete v.dataset.skip;e.preventDefault();return}pickBook(e,b)})}
 // phone and tablet: a tap opens the book. Computer: a click shows the book's menu, a double click opens it
 let pickT=null;
-function pickBook(e,b){clearTimeout(pickT);
+function pickBook(e,b){clearTimeout(pickT);if(tsSel){tsToggle(b.key);return}
   if(coarse||e.detail===0){ask.hidden=true;openBook(b.key);return}
   if(e.detail>=2){ask.hidden=true;openBook(b.key);return}
   pickT=setTimeout(()=>askRemove(b),260)}
@@ -988,15 +1038,15 @@ function editBook(b){const dlg=$("edit");let chosen=b.userColor||null;
     dlg.hidden=true;renderShelf()};
   $("editCancel").onclick=()=>{dlg.hidden=true};
   dlg.hidden=false;paint();setTimeout(()=>name.focus(),50)}
-function rowEl(b){const L=bookLook(b);const r=document.createElement("div");r.className="brow";r.tabIndex=0;r.setAttribute("role","button");
-  r.innerHTML='<i class="chip"></i><div style="min-width:0"><div class="nm"></div><div class="mt"></div><div class="pbar"><i></i></div></div><button class="icon-btn mn" aria-label="Kitap menüsü" title="Düzenle, bitti, kaldır"><svg viewBox="0 0 24 24"><circle cx="12" cy="5.5" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="12" cy="18.5" r="1.3"/></svg></button>';
+function rowEl(b){const L=bookLook(b);const r=document.createElement("div");r.className="brow";r.dataset.key=b.key;if(tsSel&&tsSel.has(b.key))r.classList.add("on");r.tabIndex=0;r.setAttribute("role","button");
+  r.innerHTML='<span class="ck"></span><i class="chip"></i><div style="min-width:0"><div class="nm"></div><div class="mt"></div><div class="pbar"><i></i></div></div><button class="icon-btn mn" aria-label="Kitap menüsü" title="Düzenle, bitti, kaldır"><svg viewBox="0 0 24 24"><circle cx="12" cy="5.5" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="12" cy="18.5" r="1.3"/></svg></button>';
   r.querySelector(".chip").style.background=L.col;r.querySelector(".nm").textContent=b.name;
   const st=stateOf(b),rate=b.rating?" · ★ "+fmtRate(b.rating):"";
   r.querySelector(".mt").textContent=st==="bitti"?"Bitti"+(b.finishedAt?" · "+new Date(b.finishedAt).toLocaleDateString("tr-TR",{day:"numeric",month:"long",year:"numeric"}):"")+rate
     :L.started?"Sayfa "+b.pos.page+" / "+b.pages+" · %"+L.pct+" · "+when(b.pos.updatedAt)+rate:b.pages+" sayfa · Yeni"+rate;
   r.querySelector(".pbar i").style.width=(st==="bitti"?100:L.started?L.pct:0)+"%";
   r.addEventListener("click",e=>{if(e.target.closest(".icon-btn"))return;pickBook(e,b)});
-  r.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target===r)openBook(b.key)});
+  r.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target===r){if(tsSel)tsToggle(b.key);else openBook(b.key)}});
   r.querySelector(".mn").addEventListener("click",e=>{e.stopPropagation();askRemove(b)});return r}
 function when(t){const d=(Date.now()-t)/1000;if(d<90)return"az önce";if(d<3600)return Math.round(d/60)+" dk önce";if(d<86400)return Math.round(d/3600)+" saat önce";return new Date(t).toLocaleDateString("tr-TR",{day:"numeric",month:"long"})}
 const el=(tag,cls,txt)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(txt!=null)x.textContent=txt;return x};
@@ -1127,6 +1177,8 @@ function renderShelfMgr(){const box=$("smList");box.textContent="";const list=my
     for(const[d,t,l]of[[-1,"↑","Yukarı al"],[1,"↓","Aşağı al"]]){const x=el("button","chipf",t);x.setAttribute("aria-label",l);x.title=l;x.disabled=idx+d<0||idx+d>=list.length;x.addEventListener("click",()=>{list.splice(idx,1);list.splice(idx+d,0,sh);save();renderShelfMgr()});mv.append(x)}
     wd.append(mv);
     row.append(inp,sw,wd,del);box.append(row)}}
+$("btnSec").addEventListener("click",tsOn);$("secX").addEventListener("click",tsOff);$("secAll").addEventListener("click",tsAll);$("secTasi").addEventListener("click",tsMove);$("secKaldir").addEventListener("click",tsAskDel);$("secScrim").addEventListener("click",tsSheetOff);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&tsSel){if(!$("secSheet").hidden)tsSheetOff();else selOff()}});
 $("btnShelves").addEventListener("click",()=>{renderShelfMgr();$("shelfMgr").hidden=false});
 $("smAdd").addEventListener("click",()=>{const list=myShelves();list.push({id:"r"+Date.now().toString(36),name:"Yeni raf",color:RAF_RENK[list.length%RAF_RENK.length]});LS.set("raflar",list);renderShelfMgr();const ins=$("smList").querySelectorAll("input");const l=ins[ins.length-1];if(l){l.focus();l.select()}});
 $("smDone").addEventListener("click",()=>{$("shelfMgr").hidden=true;renderShelf()});
