@@ -396,7 +396,7 @@ button{font:inherit;color:inherit}
 .tbar.bot{bottom:0;padding:12px 14px calc(12px + var(--sb));background:color-mix(in srgb,var(--desk) 90%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:1.5px solid var(--rule);gap:10px}
 .tbar.bot button{flex:1;height:46px;border-radius:14px;border:1.5px solid var(--rule);background:var(--desk-2);color:var(--ink);font:700 15px var(--f-chrome);letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
 .tbar.bot button.dn{background:#B0182F;color:#fff;border-color:#B0182F}.tbar.bot button:disabled{opacity:.4;cursor:default}
-body.secmod #library{padding-bottom:104px}body.secmod .app>.bar{visibility:hidden}
+#ask.sel{position:sticky;top:calc(var(--st,0px) + 66px);z-index:30}.tsall{border:1.5px solid var(--rule);background:color-mix(in srgb,var(--desk-2) 70%,transparent);color:var(--accent);border-radius:999px;padding:4px 10px;font:700 11px var(--f-chrome);letter-spacing:.06em;text-transform:uppercase;cursor:pointer;white-space:nowrap;margin-left:auto}#ask .tip{flex-basis:100%;font:500 12px var(--f-body);color:var(--ink-soft)}.carry.arm{animation:arm .62s linear forwards}@keyframes arm{from{box-shadow:0 0 0 0 transparent}to{box-shadow:0 0 0 5px var(--accent)}}
 .vol.on .spine{outline:3px solid var(--accent);outline-offset:2px}
 .vol.on::after{content:"✓";position:absolute;top:2px;right:-2px;width:22px;height:22px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font:800 14px/22px sans-serif;text-align:center;z-index:3}
 .brow .ck{display:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--ink-soft);box-sizing:border-box;color:var(--accent-ink);font:800 16px/22px sans-serif;text-align:center}
@@ -605,7 +605,7 @@ body.secmod .brow{grid-template-columns:26px 10px 1fr}body.secmod .brow .ck{disp
           <div class="lhr"><button class="btn small ghost" id="btnShelves">Raf ekle / düzenle</button><div class="seg mini" role="group" aria-label="Kitaplık görünümü">
             <button data-lib="raf">Raf</button>
             <button data-lib="liste">Liste</button>
-          </div><button class="btn small ghost" id="btnSec">Seç</button></div>
+          </div></div>
         </div>
         <div class="ask" id="ask" hidden></div>
         <div class="dhead" id="libDHead" hidden></div>
@@ -732,8 +732,6 @@ body.secmod .brow{grid-template-columns:26px 10px 1fr}body.secmod .brow .ck{disp
   </div>
 </div>
 <div class="toast" id="toast" hidden></div>
-<div class="tbar top" id="secTop" hidden><b id="secN"></b><button type="button" id="secAll">Tümünü seç</button><button type="button" id="secX">Vazgeç</button></div>
-<div class="tbar bot" id="secBot" hidden><button type="button" id="secTasi">Rafa taşı</button><button type="button" class="dn" id="secKaldir">Kaldır</button></div>
 <div class="scrim" id="secScrim" hidden></div><div class="msheet" id="secSheet" hidden role="dialog" aria-modal="true"></div>
 
 <script src="lib/pdf.min.js"></script>
@@ -923,13 +921,22 @@ function saveOrder(box){const keys=[...box.querySelectorAll(".vol")].map(v=>v.da
   const slots=[];order.forEach((k,i)=>{if(set.has(k))slots.push(i)});keys.forEach((k,j)=>{order[slots[j]]=k});LS.set("rafsira",order)}
 /* toplu seçme: "Seç" ile kitaplara dokunarak işaretle, sonra hepsini başka rafa taşı ya da kaldır */
 let tsSel=null;
-function tsUpdate(){$("secN").textContent=tsSel.size?tsSel.size+" kitap seçili":"Kitap seçmek için dokun";$("secTasi").disabled=$("secKaldir").disabled=!tsSel.size}
-function tsToggle(key){if(tsSel.has(key))tsSel.delete(key);else tsSel.add(key);document.querySelectorAll(".vol,.brow").forEach(x=>{if(x.dataset.key===key)x.classList.toggle("on",tsSel.has(key))});tsUpdate()}
-function tsOn(){tsSel=new Set();ask.hidden=true;document.body.classList.add("secmod");$("secTop").hidden=false;$("secBot").hidden=false;tsUpdate();window.scrollTo(window.scrollX,window.scrollY)}
-function tsOff(){tsSel=null;document.body.classList.remove("secmod");$("secTop").hidden=true;$("secBot").hidden=true;tsSheetOff();document.querySelectorAll(".vol.on,.brow.on").forEach(x=>x.classList.remove("on"))}
+const tsKeys=()=>[...new Set([...document.querySelectorAll(".vol,.brow")].map(x=>x.dataset.key).filter(Boolean))];
+function tsPaint(){for(const x of document.querySelectorAll(".vol,.brow"))x.classList.toggle("on",!!tsSel&&tsSel.has(x.dataset.key))}
+function tsBar(){if(!tsSel){ask.hidden=true;ask.classList.remove("sel");return}
+  ask.textContent="";ask.classList.add("sel");const n=tsSel.size,sp=el("span","",n?n+" kitap seçili":"Seçmek için kitaplara dokun");sp.style.fontWeight="700";
+  const mk=(cls,txt,fn,dis)=>{const x=el("button","btn small "+cls,txt);x.type="button";x.disabled=!!dis;x.addEventListener("click",fn);return x};
+  const all=tsKeys(),full=all.length>0&&all.every(k=>tsSel.has(k));
+  ask.append(sp,mk("","Rafa taşı…",tsMove,!n),mk("ghost",full?"Seçimi kaldır":"Tümünü seç",()=>tsSet(full?[]:all)),mk("danger","Kaldır",tsAskDel,!n),mk("ghost","Bitti",tsOff));ask.hidden=false}
+function tsSet(keys){tsSel=new Set(keys);tsPaint();tsBar()}
+function tsToggle(key){if(tsSel.has(key))tsSel.delete(key);else tsSel.add(key);tsPaint();tsBar()}
+function tsOn(key){tsSel=new Set(key?[key]:[]);document.body.classList.add("secmod");tsPaint();tsBar();if(navigator.vibrate)try{navigator.vibrate([20,40,20])}catch{}}
+function tsOff(){tsSel=null;document.body.classList.remove("secmod");tsSheetOff();tsPaint();tsBar()}
+// "select all" of one shelf: selects it, or lets it go when it is already all selected
+function tsShelf(keys){if(!tsSel)tsOn();const all=keys.every(k=>tsSel.has(k));const n=new Set(tsSel);for(const k of keys){if(all)n.delete(k);else n.add(k)}tsSet(n)}
+function tsChip(keys){const x=el("button","tsall","Tümünü seç");x.type="button";x.addEventListener("click",e=>{e.stopPropagation();tsShelf(keys)});return x}
 function tsSheetOff(){$("secScrim").hidden=true;$("secSheet").hidden=true}
 function tsSheet(html){const s=$("secSheet");s.innerHTML=html;$("secScrim").hidden=false;s.hidden=false;return s}
-function tsAll(){const keys=[...new Set([...document.querySelectorAll(".vol,.brow")].map(x=>x.dataset.key).filter(Boolean))];const all=keys.length&&keys.every(k=>tsSel.has(k));for(const k of keys)if(all===tsSel.has(k))tsToggle(k)}
 async function tsMove(){const mine=myShelves(),list=[{id:"genel",name:"Genel",color:"#5C5F66"},...mine];
   const n=tsSel.size,s=tsSheet("<h3>"+n+" kitap hangi rafa taşınsın?</h3>");
   for(const t of list){const b=el("button","rw");b.type="button";const d=el("i");d.style.background=t.color||"#5C5F66";b.append(d,document.createTextNode(t.name));b.addEventListener("click",()=>tsMoveTo(t));s.append(b)}
@@ -944,7 +951,7 @@ function tsAskDel(){const n=tsSel.size,s=tsSheet("<h3>Kaldır</h3><p>"+n+" kitap
 async function tsDel(){const keys=[...tsSel],back=[];for(const k of keys){const rec=await books.get(k),m=await metas.get(k);back.push([rec,m]);await books.del(k);await metas.del(k)}
   tsOff();await renderShelf();
   toast(keys.length+" kitap raftan kaldırıldı.",{label:"Geri getir",fn:async()=>{for(const[rec,m]of back){if(rec)await books.put(rec);if(m)await metas.put(m)}renderShelf()}})}
-function volEl(b){const L=bookLook(b);const v=document.createElement("button");v.className="vol";v.dataset.key=b.key;if(tsSel&&tsSel.has(b.key))v.classList.add("on");
+function volEl(b){const L=bookLook(b);const v=document.createElement("button");v.className="vol";v.dataset.key=b.key;if(!coarse)v.title="Tıkla: menü · Çift tıkla: aç · Ctrl + tıkla: toplu seç";if(tsSel&&tsSel.has(b.key))v.classList.add("on");
   v.setAttribute("aria-label",b.name+", "+progressText(b,L));
   const w=Math.round(Math.min(58,Math.max(34,30+(b.pages||100)/12))),h=150; // every spine stands the same height; only its thickness follows the page count
   v.style.setProperty("--w",w+"px");v.style.setProperty("--h",h+"px");v.style.setProperty("--c",L.col);v.style.setProperty("--fg",L.fg);
@@ -961,7 +968,7 @@ function fitTitle(st){const sp=st.parentElement;const H=sp.clientHeight-28,W=sp.
 let drag=null;
 // with a mouse the book moves as soon as it is dragged; with a finger it is held a moment first (so the shelf can still scroll)
 function bindVol(v,b){let timer=null,sx=0,sy=0,mdown=null;
-  v.addEventListener("pointerdown",e=>{if(e.button>0||tsSel)return;sx=e.clientX;sy=e.clientY;clearTimeout(timer);
+  v.addEventListener("pointerdown",e=>{if(e.button>0)return;sx=e.clientX;sy=e.clientY;clearTimeout(timer);
     if(e.pointerType==="mouse"){mdown=e.pointerId;return}
     timer=setTimeout(()=>{startDrag(v,b,e.pointerId,sx,sy)},380)});
   v.addEventListener("pointermove",e=>{
@@ -973,14 +980,14 @@ function bindVol(v,b){let timer=null,sx=0,sy=0,mdown=null;
   v.addEventListener("click",e=>{if(v.dataset.skip){delete v.dataset.skip;e.preventDefault();return}pickBook(e,b)})}
 // phone and tablet: a tap opens the book. Computer: a click shows the book's menu, a double click opens it
 let pickT=null;
-function pickBook(e,b){clearTimeout(pickT);if(tsSel){tsToggle(b.key);return}
+function pickBook(e,b){clearTimeout(pickT);if(!coarse&&e&&(e.ctrlKey||e.metaKey)){e.preventDefault();if(tsSel)tsToggle(b.key);else tsOn(b.key);return}if(tsSel){tsToggle(b.key);return}
   if(coarse||e.detail===0){ask.hidden=true;openBook(b.key);return}
   if(e.detail>=2){ask.hidden=true;openBook(b.key);return}
   pickT=setTimeout(()=>askRemove(b),260)}
 function startDrag(v,b,id,x,y){ask.hidden=true;const g=v.querySelector(".spine").cloneNode(true);g.classList.add("carry");
   for(const p of["--w","--h","--c","--fg"])g.style.setProperty(p,v.style.getPropertyValue(p));
   g.style.left=x+"px";g.style.top=y+"px";document.body.append(g);v.classList.add("moving");v.dataset.skip="1";
-  try{v.setPointerCapture(id)}catch{}drag={v,b,g,box:v.parentElement,from:v.parentElement,x0:x,y0:y,moved:false};if(navigator.vibrate)try{navigator.vibrate(12)}catch{}}
+  try{v.setPointerCapture(id)}catch{}drag={v,b,g,box:v.parentElement,from:v.parentElement,x0:x,y0:y,moved:false};const dd=drag;if(!tsSel){g.classList.add("arm");dd.hold=setTimeout(()=>{if(drag!==dd||dd.moved)return;drag=null;g.remove();v.classList.remove("moving");setTimeout(()=>{delete v.dataset.skip},350);dd.box.classList.remove("dropto");tsOn(b.key)},620)}if(navigator.vibrate)try{navigator.vibrate(12)}catch{}}
 function moveDrag(e){const d=drag;d.g.style.left=e.clientX+"px";d.g.style.top=e.clientY+"px";if(Math.hypot(e.clientX-d.x0,e.clientY-d.y0)>10)d.moved=true;
   const el=document.elementFromPoint(e.clientX,e.clientY);const t=el&&el.closest&&el.closest(".vol");
   // over another shelf (Okuyorum, Okunacaklar, Bitenler): the book goes onto that shelf
@@ -989,11 +996,11 @@ function moveDrag(e){const d=drag;d.g.style.left=e.clientX+"px";d.g.style.top=e.
     const nt=row.querySelector(".dropnote");if(nt)nt.remove();const more=row.querySelector(".more");more?more.before(d.v):row.append(d.v)}
   if(row===d.from)d.from.classList.remove("dropto");
   if(t&&t!==d.v&&t.parentElement===d.box){const r=t.getBoundingClientRect();if(e.clientX<r.left+r.width/2)t.before(d.v);else t.after(d.v)}}
-function endDrag(e){const d=drag;drag=null;d.g.remove();d.v.classList.remove("moving");
+function endDrag(e){const d=drag;drag=null;clearTimeout(d.hold);d.g.remove();d.v.classList.remove("moving");
   setTimeout(()=>{delete d.v.dataset.skip},350);
   d.box.classList.remove("dropto");
-  if(d.moved){saveOrder(d.box);const to=d.box.dataset.group;if(to&&to!==d.from.dataset.group)setShelf(d.b,to).then(renderShelf)}
-  else if(e)askRemove(d.b,true)}
+  if(d.moved){saveOrder(d.box);const to=d.box.dataset.group;if(to&&to!==d.from.dataset.group){if(tsSel&&tsSel.has(d.b.key))tsMoveTo({id:to,name:shelfById(to).name});else setShelf(d.b,to).then(renderShelf)}}
+  else if(e){if(tsSel)tsToggle(d.b.key);else askRemove(d.b,true)}}
 document.addEventListener("touchmove",e=>{if(drag||sdrag)e.preventDefault()},{passive:false});
 // while a book is carried, follow the finger over the whole page (moving the book in the shelf drops pointer capture)
 document.addEventListener("pointermove",e=>{if(drag)moveDrag(e)});
@@ -1012,11 +1019,13 @@ function askRemove(b,held){ask.textContent="";const sp=document.createElement("s
     mk("","Düzenle",()=>{ask.hidden=true;editBook(b)}),
     mk("ghost","Durum: "+STLAB[stateOf(b)],async()=>{const nx=STNEXT[stateOf(b)];await setState(b,nx,true);
       toast("Bu belge "+STMSG[nx]+" olarak işaretlendi.");const m=await metas.get(b.key);if(m)askRemove({...b,...m,pos:b.pos})}),
+    mk("","Toplu seç",()=>tsOn(b.key)),
     mk("danger","Raftan kaldır",async()=>{ask.hidden=true;const rec=await books.get(b.key),m=await metas.get(b.key);await books.del(b.key);await metas.del(b.key);renderShelf();
       toast("Kitap raftan kaldırıldı.",{label:"Geri getir",fn:async()=>{if(rec)await books.put(rec);if(m)await metas.put(m);renderShelf()}})}),
     mk("ghost","Vazgeç",()=>{ask.hidden=true}));
   // on a computer this menu opens with one click, so it also offers the way into the book
   if(!coarse)ask.append(mk("",bookLook(b).started?"Kaldığım yerden devam et":"Okumaya başla",()=>{ask.hidden=true;openBook(b.key)}));
+  if(!coarse){const h=document.createElement("small");h.className="tip";h.textContent="İpucu: Ctrl tuşuna basıp kitaplara tıklayarak da toplu seçebilirsin.";ask.append(h)}
   ask.hidden=false;ask.scrollIntoView({block:"nearest",behavior:"smooth"});if(navigator.vibrate)try{navigator.vibrate(15)}catch{}}
 /* edit a book's name and spine colour */
 const EDIT_COLORS=["#8C3A44","#B5523B","#C98B2E","#6B8E4E","#2F5D54","#3E7C8C","#35566A","#44506E","#574667","#7A4E6E","#6A4C3B","#5C5F66","#E6DFD0"];
@@ -1038,7 +1047,7 @@ function editBook(b){const dlg=$("edit");let chosen=b.userColor||null;
     dlg.hidden=true;renderShelf()};
   $("editCancel").onclick=()=>{dlg.hidden=true};
   dlg.hidden=false;paint();setTimeout(()=>name.focus(),50)}
-function rowEl(b){const L=bookLook(b);const r=document.createElement("div");r.className="brow";r.dataset.key=b.key;if(tsSel&&tsSel.has(b.key))r.classList.add("on");r.tabIndex=0;r.setAttribute("role","button");
+function rowEl(b){const L=bookLook(b);const r=document.createElement("div");r.className="brow";r.dataset.key=b.key;if(!coarse)r.title="Ctrl + tıkla: toplu seç";if(tsSel&&tsSel.has(b.key))r.classList.add("on");r.tabIndex=0;r.setAttribute("role","button");
   r.innerHTML='<span class="ck"></span><i class="chip"></i><div style="min-width:0"><div class="nm"></div><div class="mt"></div><div class="pbar"><i></i></div></div><button class="icon-btn mn" aria-label="Kitap menüsü" title="Düzenle, bitti, kaldır"><svg viewBox="0 0 24 24"><circle cx="12" cy="5.5" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="12" cy="18.5" r="1.3"/></svg></button>';
   r.querySelector(".chip").style.background=L.col;r.querySelector(".nm").textContent=b.name;
   const st=stateOf(b),rate=b.rating?" · ★ "+fmtRate(b.rating):"";
@@ -1137,7 +1146,7 @@ async function renderShelf(){const view0=libView==="liste";
     const sh=shelfById(libGroup),list=g[sh.id].filter(match).filter(view?stOk:()=>true);
     const head=dh;const back=el("button","icon-btn","");back.innerHTML='<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span>Kitaplık</span>';
     back.addEventListener("click",()=>{libGroup=null;libQuery="";search.value="";renderShelf()});
-    const ttl=el("h2","dtitle",sh.name+" · "+g[sh.id].length);ttl.style.setProperty("--sc",sh.color);head.append(back,ttl);
+    const ttl=el("h2","dtitle",sh.name+" · "+g[sh.id].length);ttl.style.setProperty("--sc",sh.color);head.append(back,ttl,tsChip(g[sh.id].map(x=>x.key)));
     if(!list.length){shelf.append(el("div","empty",q?"Bu adla kitap yok.":"Bu rafta kitap yok."));return}
     shelf.append(view?view(list):wrapShelf(list));return}
   let any=false;const packList=[];
@@ -1148,7 +1157,7 @@ async function renderShelf(){const view0=libView==="liste";
     if(!list.length&&(view||q))continue;any=any||list.length>0;
     const sec=el("section","lsec");sec.dataset.shelf=sh.id;sec.style.setProperty("--sc",sh.color);if(!view){const w=sh===GENEL?3:spanOf(sh);sec._span=w;packList.push(sec)}const h=el("div","lsh");const h3=el("h3","",sh.name);h3.addEventListener("click",()=>{if(h3.scrollWidth>h3.clientWidth+1)namePop(h3,sh.name)});h.append(h3,el("span","lcount",String(list.length).padStart(2,"0")));
     if(!view){const m=el("button","morel");m.innerHTML='<span class="mt">Rafı göster </span>›';m.setAttribute("aria-label","Rafı göster");m.addEventListener("click",()=>{libGroup=sh.id;renderShelf();lib.scrollTop=0});h.append(m)}
-    sec.append(h,view?view(list):shelfRow(list,sh.id));if(view)foldable(sec,h,sh.id,sh.name,!!q);if(!view&&sh!==GENEL){sec.append(gripEl(sh,sec));const pb=el("button","rpaint","");pb.setAttribute("aria-label","Rafın rengini değiştir");pb.title="Rafın rengini değiştir";pb.innerHTML=PALET_SVG;pb.addEventListener("click",e=>{e.stopPropagation();colorPop(sh,pb)});h.insertBefore(pb,h.querySelector(".morel")||null);bindShelfDrag(h,sh,sec)}shelf.append(sec)}
+    sec.append(h,view?view(list):shelfRow(list,sh.id));if(view){h.append(tsChip(g[sh.id].map(x=>x.key)));foldable(sec,h,sh.id,sh.name,!!q)}if(!view&&sh!==GENEL){sec.append(gripEl(sh,sec));const pb=el("button","rpaint","");pb.setAttribute("aria-label","Rafın rengini değiştir");pb.title="Rafın rengini değiştir";pb.innerHTML=PALET_SVG;pb.addEventListener("click",e=>{e.stopPropagation();colorPop(sh,pb)});h.insertBefore(pb,h.querySelector(".morel")||null);bindShelfDrag(h,sh,sec)}shelf.append(sec)}
   { // every row holds three equal parts; a shelf keeps the size you gave it, and a gap shows as an empty slot you can drop a shelf into
     let cur=0,lastSec=null;
     const slot=(sec,gap)=>{const x=el("div","lsec slot");x.dataset.slotAfter=sec.dataset.shelf;x.dataset.gap=gap;x.style.setProperty("--span",gap);x.append(el("div","slotin","Boş yer · bir rafı buraya sürükle"));sec.after(x)};
@@ -1177,8 +1186,8 @@ function renderShelfMgr(){const box=$("smList");box.textContent="";const list=my
     for(const[d,t,l]of[[-1,"↑","Yukarı al"],[1,"↓","Aşağı al"]]){const x=el("button","chipf",t);x.setAttribute("aria-label",l);x.title=l;x.disabled=idx+d<0||idx+d>=list.length;x.addEventListener("click",()=>{list.splice(idx,1);list.splice(idx+d,0,sh);save();renderShelfMgr()});mv.append(x)}
     wd.append(mv);
     row.append(inp,sw,wd,del);box.append(row)}}
-$("btnSec").addEventListener("click",tsOn);$("secX").addEventListener("click",tsOff);$("secAll").addEventListener("click",tsAll);$("secTasi").addEventListener("click",tsMove);$("secKaldir").addEventListener("click",tsAskDel);$("secScrim").addEventListener("click",tsSheetOff);
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&tsSel){if(!$("secSheet").hidden)tsSheetOff();else selOff()}});
+$("secScrim").addEventListener("click",tsSheetOff);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&tsSel){if(!$("secSheet").hidden)tsSheetOff();else tsOff()}});
 $("btnShelves").addEventListener("click",()=>{renderShelfMgr();$("shelfMgr").hidden=false});
 $("smAdd").addEventListener("click",()=>{const list=myShelves();list.push({id:"r"+Date.now().toString(36),name:"Yeni raf",color:RAF_RENK[list.length%RAF_RENK.length]});LS.set("raflar",list);renderShelfMgr();const ins=$("smList").querySelectorAll("input");const l=ins[ins.length-1];if(l){l.focus();l.select()}});
 $("smDone").addEventListener("click",()=>{$("shelfMgr").hidden=true;renderShelf()});
