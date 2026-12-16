@@ -345,12 +345,81 @@ button{font:inherit;color:inherit}
 .nsec{max-width:760px;margin:18px auto 8px;font:700 13px var(--f-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft)}
 .nsecrow{max-width:760px;margin:18px auto 0;display:flex;align-items:center;justify-content:space-between}.nsecrow .nsec{margin:0}
 .nempty{max-width:760px;margin:0 auto;color:var(--ink-soft);font-size:14px;padding:2px 0 6px}
-.nbody .nrate{padding:6px 0 0;max-width:760px;margin:0 auto}
+.nbody .nrate{padding:6px 0 0;max-width:760px;margin:0 auto;width:100%;flex:none}
 .picklist{display:flex;flex-direction:column;gap:2px;max-height:min(52vh,460px);overflow:auto;margin:0 -4px}
 .spick{display:flex;gap:12px;align-items:flex-start;padding:9px 6px;border-radius:10px;cursor:pointer;font-size:14.5px;line-height:1.35}
 .spick:hover{background:var(--desk-2)}.spick input{width:20px;height:20px;flex:none;margin-top:1px;accent-color:var(--accent)}
 .spick small{display:block;color:var(--ink-soft);font-size:12.5px;margin-top:2px}.pickall{font-size:13.5px;color:var(--accent);font-weight:600;border:0;background:none;padding:4px 6px;cursor:pointer;align-self:flex-start}
 .picknote{font-size:12.5px;color:var(--ink-soft);margin:6px 2px 0}
+
+/* ---- the overview (a sheet of all the small pages) and the clipping from the book at the top of a note ---- */
+.nibtn{width:38px;height:38px;border:1.5px solid var(--rule);border-radius:12px;display:grid;place-items:center;background:transparent;cursor:pointer;padding:0}
+.nibtn svg{width:20px;height:20px;stroke:var(--ink);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.ngrid{position:fixed;inset:0;z-index:31;background:var(--desk);display:flex;flex-direction:column}
+.neditor{z-index:32}
+.ngbody{flex:1;min-height:0;overflow:auto;padding:14px 14px calc(14px + var(--sb));-webkit-overflow-scrolling:touch}
+.ngtiles{display:grid;grid-template-columns:repeat(var(--cols,3),var(--cw,100px));gap:18px 12px;justify-content:center}
+.ngtiles .ncard{margin:0;transform:none;opacity:1;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.ngtiles .ncard.cur .ncpaper{outline:2.5px solid var(--accent);outline-offset:2px}
+.ngtiles .ncard.moving{opacity:.25}
+.ngghost{position:fixed!important;z-index:60;pointer-events:none;margin:0!important;transform:translate(-50%,-50%) rotate(3deg)!important;filter:drop-shadow(0 10px 14px rgba(0,0,0,.35));opacity:1!important}
+.nghint{flex:none;text-align:center;color:var(--ink-soft);font:500 13px var(--f-body);padding:8px 12px calc(10px + var(--sb))}
+.npaper canvas#nClip{position:absolute;inset:auto;left:0;top:0;right:0;width:100%;height:var(--clip,0px);touch-action:auto;pointer-events:none}
+.npaper canvas#nClip[hidden]{display:none}
+#nPaper textarea{padding-top:calc(var(--clip,0px) + var(--lh)*.375)}
+.nccl{position:absolute;left:0;top:0;width:100%;pointer-events:none}
+.nctag{position:absolute;right:6px;top:6px;background:var(--accent);color:var(--accent-ink);border-radius:999px;font:700 10.5px var(--f-chrome);letter-spacing:.05em;padding:1px 7px;z-index:2}
+.ncard .nctx{padding-top:calc(var(--clip,0px) + var(--lh)*.375)}
+
+/* ===== notes: a tab bar (phone), a strip of note pages with a number box, and a page that opens big ===== */
+.nbody{display:flex;flex-direction:column;overflow:hidden;padding-bottom:0}
+.ntabbar{display:flex;margin:10px auto 4px;width:100%;max-width:420px;background:var(--desk-2);border-radius:999px;padding:3px;flex:none}
+.ntabbar button{flex:1;border:0;background:transparent;border-radius:999px;padding:9px 0;font:700 14px var(--f-chrome);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);cursor:pointer}
+.ntabbar button[aria-selected="true"]{background:var(--accent);color:var(--accent-ink)}
+.npanes{flex:1;min-height:0;display:flex;flex-direction:column}
+.npane{flex:1;min-height:0;overflow:auto;padding-bottom:calc(16px + var(--sb))}
+#nPaneNotes{display:flex;flex-direction:column;overflow:hidden;padding-bottom:0}
+.notes[data-tab="marks"] #nPaneNotes{display:none}.notes[data-tab="notes"] #nPaneMarks{display:none}
+.nnumrow{display:flex;align-items:center;justify-content:space-between;margin:10px auto 4px;width:100%;max-width:760px;flex:none}
+#nNew{flex:none}
+.nnum{display:flex;align-items:center;gap:6px}
+.nnum input{width:58px;text-align:center;font:700 17px var(--f-body);border:1.5px solid var(--rule);border-radius:10px;padding:5px 6px;background:var(--desk);color:var(--ink)}
+.nnum span{color:var(--ink-soft);font:600 16px var(--f-body);font-variant-numeric:tabular-nums}
+.nstripwrap{position:relative;flex:1;min-height:0;display:flex}
+.nstrip{flex:1;min-width:0;display:flex;align-items:center;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior-x:contain;scroll-snap-type:x mandatory}
+.narr{display:none;position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:40px;height:40px;border-radius:50%;border:1.5px solid var(--rule);background:var(--desk);color:var(--ink);font:400 26px/1 var(--f-body);cursor:pointer;box-shadow:0 4px 12px -4px var(--shadow);padding:0 0 3px}
+.narr.l{left:4px}.narr.r{right:4px}.narr[hidden]{display:none!important}
+@media (pointer:fine){.narr{display:block}}
+.nscrub{flex:none;width:calc(100% - 40px);margin:6px 20px 0;height:22px;accent-color:var(--accent);background:transparent}
+.nscrub[hidden]{display:none}
+.nhint{flex:none;text-align:center;color:var(--ink-soft);font:500 13px var(--f-body);padding:0 0 calc(12px + var(--sb))}
+.nstrip::-webkit-scrollbar{display:none}
+.nstrip::before,.nstrip::after{content:"";flex:none;width:calc((100% - var(--cw,240px))/2 - 6px)}
+.ncard{flex:none;position:relative;width:var(--cw,240px);height:calc(var(--cw,240px)*1.5);margin:0 6px;scroll-snap-align:center;scroll-snap-stop:always;border:0;padding:0;background:none;cursor:pointer;transform:perspective(900px) rotateY(var(--r,0deg)) scale(var(--s,1));opacity:var(--o,1);color:inherit}
+.ncpaper{--lh:calc(var(--cw,240px)/11.4);position:absolute;inset:0;background:var(--note-paper);border-radius:8px;box-shadow:0 1px 2px var(--shadow),0 8px 20px -10px var(--shadow);overflow:hidden;
+  background-image:repeating-linear-gradient(to bottom,transparent 0 calc(var(--lh) - 1px),var(--note-line) calc(var(--lh) - 1px) var(--lh));background-position:0 calc(var(--lh)*.375)}
+.nctx{position:absolute;left:0;right:0;top:0;white-space:pre-wrap;overflow-wrap:break-word;text-align:left;padding:calc(var(--lh)*.375) calc(var(--lh)*.56) 0;font:calc(var(--lh)*.5625)/var(--lh) "B Literata",var(--f-book);color:#22201C}
+.ncst{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.ncnum{position:absolute;left:8px;bottom:6px;background:rgba(58,30,20,.8);color:#fff;border-radius:6px;font:700 11px var(--f-ui);padding:1px 7px}
+.ncmore{position:absolute;right:0;bottom:0;width:0;height:0;border-style:solid;border-width:0 0 24px 24px;border-color:transparent transparent #e2d3b4 transparent;border-radius:0 0 8px 0}
+.nadd{display:grid;place-items:center;border:2px dashed var(--rule);border-radius:10px;color:var(--ink-soft);background:transparent;font:700 14px var(--f-chrome);letter-spacing:.08em;text-transform:uppercase}
+.nadd .plus{font:300 54px/1 var(--f-body);display:block;text-align:center}
+.ncap{flex:none;text-align:center;font:700 14px var(--f-chrome);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);padding:4px 0 2px}
+.ncap b{color:var(--ink)}
+.neditor{position:fixed;inset:0;z-index:31;background:var(--desk);display:flex;flex-direction:column;transform-origin:0 0}
+.nedbar{display:flex;align-items:center;gap:6px;padding:calc(6px + var(--st)) max(10px,var(--sr)) 6px max(10px,var(--sl));border-bottom:1px solid var(--rule);min-height:52px}
+.nedbar .ednum{flex:1;text-align:center;font:700 19px var(--f-display);font-variant-numeric:tabular-nums}
+.neditor .ntools{padding:8px 12px 6px;margin:0 auto;width:100%}
+.nedbody{flex:1;min-height:0;overflow:auto;padding:4px 12px calc(20px + var(--sb))}
+.nedbody .nwarn{max-width:560px}
+@media (min-width:900px){
+  .ntabbar{display:none}
+  .npanes{flex-direction:row;gap:28px}
+  .notes[data-tab] #nPaneMarks,.notes[data-tab] #nPaneNotes{display:flex}
+  #nPaneMarks{flex:1;display:block!important;overflow:auto}
+  #nPaneNotes{flex:1.1}
+  .nbody .nrate{max-width:none}
+}
 .ntab{flex:none;min-width:40px;height:36px;border:1px solid var(--rule);background:transparent;border-radius:999px;padding:0 12px;cursor:pointer;font-variant-numeric:tabular-nums}
 .ntab[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:transparent;font-weight:600}
 .nswitch{padding:8px max(12px,var(--sl)) 0;flex:none}
@@ -380,9 +449,17 @@ button{font:inherit;color:inherit}
 .nink .esz[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
 .nink .icon-btn{height:36px;min-width:36px;padding:0 8px}
 .nbody{flex:1;min-height:0;overflow:auto;padding:4px 12px calc(20px + var(--sb))}
-.npaper{position:relative;margin:0 auto;background:var(--note-paper);border-radius:6px;box-shadow:0 1px 2px var(--shadow),0 10px 26px -14px var(--shadow);
-  background-image:repeating-linear-gradient(to bottom,transparent 0 31px,var(--note-line) 31px 32px);background-position:0 12px;overflow:hidden}
-.npaper textarea{position:absolute;inset:0;width:100%;height:100%;border:0;margin:0;background:transparent;resize:none;padding:12px 18px 18px;font:18px/32px var(--f-book);color:#22201C;outline:none}
+.npaper{--lh:32px;--pw:365px;position:relative;margin:0 auto;background:var(--note-paper);border-radius:6px;box-shadow:0 1px 2px var(--shadow),0 10px 26px -14px var(--shadow);
+  background-image:repeating-linear-gradient(to bottom,transparent 0 calc(var(--lh) - 1px),var(--note-line) calc(var(--lh) - 1px) var(--lh));background-position:0 calc(var(--lh)*.375);overflow:hidden}
+/* a note page has a fixed size: two book pages tall (1 : 3), the whole sheet scrolls and the ruled lines never move against the text; everything is measured in line heights, so a page holds the same text on every device */
+.npaper textarea{position:absolute;inset:0;width:100%;height:100%;border:0;margin:0;background:transparent;resize:none;overflow:hidden;padding:calc(var(--lh)*.375) calc(var(--lh)*.56) calc(var(--lh)*.5);font:calc(var(--lh)*.5625)/var(--lh) "B Literata",var(--f-book);color:#22201C;outline:none}
+.npaper textarea.nmeas{visibility:hidden;pointer-events:none}
+.npaper:before{content:"2. SAYFA";position:absolute;right:calc(var(--lh)*.4);top:calc(var(--lh)*17.375 + 3px);font:700 11px "Barlow Condensed",sans-serif;letter-spacing:.1em;color:#a89874;pointer-events:none}
+.npaper:after{content:"";position:absolute;left:0;right:0;top:calc(var(--lh)*17.375 - 1px);border-top:2px dashed #c9b99a;pointer-events:none}
+.nwarn{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 auto 10px;padding:10px 12px;border-radius:12px;background:var(--desk-2);border:1.5px solid var(--accent);font:600 14px var(--f-body)}
+.nwarn[hidden]{display:none}
+.nfab{position:fixed;right:14px;bottom:calc(16px + var(--sb));z-index:35;border:0;border-radius:999px;background:var(--accent);color:var(--accent-ink);font:700 14px var(--f-chrome);letter-spacing:.06em;text-transform:uppercase;padding:10px 16px;box-shadow:0 6px 16px -6px var(--shadow);cursor:pointer}
+.msheet .acts.col{flex-direction:column}.msheet .acts button.p{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .npaper textarea::placeholder{color:#9A968C}
 .npaper canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .npaper.write canvas{pointer-events:none}
@@ -573,7 +650,7 @@ body.secmod .brow{grid-template-columns:26px 10px 1fr}body.secmod .brow .ck{disp
         <p>Kütüphanen yalnız bu cihazda durur. Tarayıcı verisi silinirse ya da telefon değişirse yedek dosyasından geri getirebilirsin.</p>
         <div class="bksec">
           <h3>Kütüphaneyi kaydet <small id="bkKucuk"></small></h3>
-          <p>Profil, raflar, notlar, çizgiler ve okuma yüzdesi. <b>Kitapların dosyaları yok.</b> Her oturum sonunda al.</p>
+          <p>Profil, raflar, notlar, işaretler ve okuma yüzdesi. <b>Kitapların dosyaları yok.</b> Her oturum sonunda al.</p>
           <button class="btn small" id="btnBackup">Kütüphaneyi kaydet</button>
         </div>
         <div class="bksec">
@@ -648,10 +725,10 @@ body.secmod .brow{grid-template-columns:26px 10px 1fr}body.secmod .brow .ck{disp
       <svg viewBox="0 0 24 24"><path d="M8.5 19.5L3.8 14.8a1.5 1.5 0 0 1 0-2.1L12.7 3.8a1.5 1.5 0 0 1 2.1 0l5.4 5.4a1.5 1.5 0 0 1 0 2.1L12 19.5z"/><path d="M8 9.5l6.5 6.5M8.5 19.5H20"/></svg>
     </button>
     <div class="swatches" id="swatches" hidden></div>
-    <button class="tool penonly keep" id="toolUndo" aria-label="Son çizgiyi geri al" title="Son çizgiyi geri al">
+    <button class="tool penonly keep" id="toolUndo" aria-label="Son işareti geri al" title="Son işareti geri al">
       <svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>
     </button>
-    <button class="tool penonly ui-only" id="toolClear" aria-label="Bu sayfadaki çizgileri sil" title="Bu sayfadaki çizgileri sil">
+    <button class="tool penonly ui-only" id="toolClear" aria-label="Bu sayfadaki işaretleri sil" title="Bu sayfadaki işaretleri sil">
       <svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M9.5 11.5l5 5M14.5 11.5l-5 5"/></svg>
     </button>
     <button class="tool ui-only" id="toolNotes" aria-label="Notlar" title="Notlar">
@@ -673,7 +750,7 @@ body.secmod .brow{grid-template-columns:26px 10px 1fr}body.secmod .brow .ck{disp
     </div>
   </div>
   <div class="veil2" id="mnote" hidden>
-    <div class="sheet" role="dialog" aria-label="Çizgiye not">
+    <div class="sheet" role="dialog" aria-label="İşarete not">
       <h3>Not</h3>
       <p class="mq" id="mnoteQ"></p>
       <textarea id="mnoteT" placeholder="Örneğin: yerine şunu yaz…"></textarea>
@@ -715,11 +792,25 @@ body.secmod .brow{grid-template-columns:26px 10px 1fr}body.secmod .brow .ck{disp
     </header>
     <div class="nbody" id="nBody">
       <div class="nrate" id="nRate"></div>
-      <h3 class="nsec" id="nMarksHead">Çizgilerim</h3>
-      <div class="mlist" id="nMarks"></div>
-      <div class="nsecrow"><h3 class="nsec">Not sayfalarım</h3>
-        <button class="icon-btn" id="nDel" aria-label="Bu not sayfasını sil" title="Bu not sayfasını sil"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg></button></div>
-      <div class="ntabs" id="nTabs"></div>
+      <div class="ntabbar" id="nTabBar" role="tablist"><button type="button" role="tab" data-nt="marks">İşaretlerim</button><button type="button" role="tab" data-nt="notes">Notlarım</button></div>
+      <div class="npanes" id="nPanes">
+        <section class="npane" id="nPaneMarks"><h3 class="nsec" id="nMarksHead">İşaretlerim</h3><div class="mlist" id="nMarks"></div></section>
+        <section class="npane" id="nPaneNotes">
+          <div class="nnumrow"><div class="nnum"><button class="nibtn" id="nGridBtn" type="button" aria-label="Tüm notları göster" title="Tüm notlar"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.2"/></svg></button><input id="nNum" type="text" inputmode="numeric" aria-label="Not sayfası numarası" autocomplete="off"><span id="nNumOf">/ 0</span></div><button class="btn small" id="nNew" type="button">+ Yeni not</button></div>
+          <div class="nstripwrap"><button class="narr l" id="nPrev" type="button" aria-label="Önceki not">‹</button><div class="nstrip" id="nStrip"></div><button class="narr r" id="nNext" type="button" aria-label="Sonraki not">›</button></div>
+          <input type="range" class="nscrub" id="nScrub" min="0" max="0" step="1" value="0" aria-label="Notlar arasında gezin" hidden>
+          <div class="ncap" id="nCap"></div>
+          <div class="nhint">Sağa sola kaydır · dokununca aç</div>
+        </section>
+      </div>
+    </div>
+    <div class="ngrid" id="nGrid" hidden>
+      <div class="nedbar"><button class="icon-btn" id="nGrBack" aria-label="Notlarıma dön"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span>Notlarım</span></button><span class="ednum" id="nGrTitle">Tüm notlar</span></div>
+      <div class="ngbody" id="nGrBody"><div class="ngtiles" id="nGrTiles"></div></div>
+      <div class="nghint">Dokun: aç · uzun bas ve sürükle: sırayı değiştir</div>
+    </div>
+    <div class="neditor" id="nEditor" hidden>
+      <div class="nedbar"><button class="icon-btn" id="nEdBack" aria-label="Notlarıma dön"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span>Notlarım</span></button><span class="ednum" id="nEdNum"></span><button class="icon-btn" id="nDel" aria-label="Bu not sayfasını sil" title="Bu not sayfasını sil"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg></button></div>
       <div class="ntools" id="nTools">
         <div class="seg two" role="group" aria-label="Yazma ya da çizme">
           <button id="nWrite" aria-pressed="true">Klavye</button>
@@ -727,10 +818,14 @@ body.secmod .brow{grid-template-columns:26px 10px 1fr}body.secmod .brow .ck{disp
         </div>
         <div class="nink" id="nInk" hidden></div>
       </div>
-      <div class="npaper write" id="nPaper"><textarea id="nText" placeholder="Buraya yaz…" aria-label="Not"></textarea><canvas id="nCanvas"></canvas></div>
+      <div class="nedbody" id="nEdBody">
+        <div class="nwarn" id="nWarn" hidden></div>
+        <div class="npaper write" id="nPaper"><canvas id="nClip" hidden></canvas><textarea id="nText" placeholder="Buraya yaz…" aria-label="Not"></textarea><canvas id="nCanvas"></canvas></div>
+      </div>
     </div>
   </div>
 </div>
+<button class="nfab" id="nFab" hidden>↓ 2. sayfa</button>
 <div class="toast" id="toast" hidden></div>
 <div class="scrim" id="secScrim" hidden></div><div class="msheet" id="secSheet" hidden role="dialog" aria-modal="true"></div>
 
@@ -1409,7 +1504,7 @@ async function openBook(key,pre){
   const pic=isPdf?await detectPic(doc,key):false;
   let noCopy=false;if(isPdf){try{const pm=await doc.getPermissions();const COPY=(pdfjs.PermissionFlag&&pdfjs.PermissionFlag.COPY)||16;noCopy=!!(pm&&!pm.includes(COPY))}catch{}}
   cur={key,pic,noCopy,kind:isPdf?"pdf":rec.kind,name:meta.name||rec.name,meta,doc,rec,pdfTotal:total,pdfPage:Math.min(Math.max(1,pos.page||1),total),para:pos.para,crop:(c=>c&&c.v===2?c:null)(LS.get("kirpkutu:"+key,null))};
-  ek=(await ekler.get(key))||{key,marks:[],notes:[]};if(!ek.marks)ek.marks=[];if(!ek.notes)ek.notes=[];
+  ek=(await ekler.get(key))||{key,marks:[],notes:[],v:2};if(!ek.marks)ek.marks=[];if(!ek.notes)ek.notes=[];
   rasters.clear();ptext.clear();yaziOnPdf.clear();
   lib.hidden=true;reader.hidden=false;app.classList.add("reading");$("tools").hidden=false;
   for(const id of["btnLib","btnAa"])$(id).hidden=false;$("brand").hidden=true;$("btnTema").hidden=true;$("btnBilgi").hidden=true;$("btnKar").hidden=true;
@@ -2570,7 +2665,7 @@ function penEnd(p,e){if(p.raf){cancelAnimationFrame(p.raf);p.raf=0}penMove(p,e);
 
 /* removing marks: one, the last one, all on this page, or all; each can be brought back from the message */
 function refreshMarks(){if(!eng)return;setTimeout(syncNoteChip,60);if(eng.kind==="text")eng.refresh();else if(eng.kind==="flat")eng.refresh();else eng.repaint();if(!notesEl.hidden)renderMarkList()}
-function removeMarks(list,msg){if(!list.length){toast("Silinecek çizgi yok.");return}
+function removeMarks(list,msg){if(!list.length){toast("Silinecek işaret yok.");return}
   const gone=new Set(list),before=ek.marks.slice();ek.marks=ek.marks.filter(m=>!gone.has(m));saveEk();refreshMarks();hidePop();
   toast(msg,{label:"Geri getir",fn:()=>{ek.marks=before;saveEk();refreshMarks()}})}
 function marksOnScreen(){if(!eng||!ek)return[];
@@ -2578,9 +2673,9 @@ function marksOnScreen(){if(!eng||!ek)return[];
   const pg=eng.uiPage?eng.uiPage():eng.page,pages=eng.spread?[pg,pg+1]:[pg];return ek.marks.filter(m=>m.v==="pdf"&&pages.includes(m.p))}
 $("toolUndo").addEventListener("click",()=>{
   if(lastErase&&ek&&lastErase.at>=ek.marks.reduce((a,b)=>Math.max(a,b.at||0),0)){ek.marks=lastErase.before;lastErase=null;saveEk();refreshMarks();toast("Silinen geri getirildi.");return}
-  if(!ek||!ek.marks.length){toast("Geri alınacak çizgi yok.");return}
-  const last=ek.marks.reduce((a,b)=>(b.at||0)>(a.at||0)?b:a);removeMarks([last],"Son çizgi geri alındı.")});
-$("toolClear").addEventListener("click",()=>{const l=marksOnScreen();removeMarks(l,l.length===1?"Bu sayfadaki çizgi silindi.":"Bu sayfadaki "+l.length+" çizgi silindi.")});
+  if(!ek||!ek.marks.length){toast("Geri alınacak işaret yok.");return}
+  const last=ek.marks.reduce((a,b)=>(b.at||0)>(a.at||0)?b:a);removeMarks([last],"Son işaret geri alındı.")});
+$("toolClear").addEventListener("click",()=>{const l=marksOnScreen();removeMarks(l,l.length===1?"Bu sayfadaki işaret silindi.":"Bu sayfadaki "+l.length+" işaret silindi.")});
 // go to the place in the book where a mark (or a quote copied from it) is
 function jumpTo(q){closeNotes();if(!eng)return;let n;
   if(eng.scroll&&eng.showPara&&q.para!=null){eng.showPara(q.para);return}
@@ -2783,11 +2878,11 @@ function showPop(m,x,y){popMark=m;pop.textContent="";
   const mk=(label,fn)=>{const b=document.createElement("button");b.textContent=label;b.addEventListener("click",ev=>{ev.stopPropagation();fn()});pop.append(b)};
   const pend=m.t==="pen"&&m.nl===false&&!m.note;   // PROTOTİP: yeni kalem çizimi, notlara işlenmeyi bekliyor
   if(m.t==="pen"){
-    if(pend)mk("Notlara işle",()=>{for(const x of ek.marks)if(x.t==="pen"&&x.nl===false&&x.v===m.v&&x.p===m.p)x.nl=true;saveEk();hidePop();if(!notesEl.hidden)renderMarkList();toast("Çizim notlara işlendi.")});
+    if(pend)mk("Notlara işle",()=>{for(const x of ek.marks)if(x.t==="pen"&&x.nl===false&&x.v===m.v&&x.p===m.p)x.nl=true;saveEk();hidePop();if(!notesEl.hidden)renderMarkList();nSyncPageNotes();{const k=ek.notes.findIndex(n=>n.kind==="pg"&&n.p===m.p);if(k>=0)LS.set("notsayfa:"+cur.key,k)}toast("Çizim notlara işlendi.",{label:"Notlarda gör",fn:()=>openNotes("notes")})});
     else if(m.note)mk("Notu düzenle",()=>{hidePop();editMarkNote(m)});
     mk("Sil",()=>removeMarks([m],"Çizim silindi."))}
   else{mk(m.note?"Notu düzenle":"Not al",()=>{hidePop();editMarkNote(m)});
-    mk("Sil",()=>removeMarks([m],"Çizgi silindi."))}
+    mk("Sil",()=>removeMarks([m],"İşaret silindi."))}
   const row=document.createElement("div");row.className="poprow";row.append(...[...pop.querySelectorAll(":scope>button")]);pop.append(row);
   if(pend){const w=document.createElement("div");w.className="popwarn";w.textContent="Bu tuşa basmazsanız kalemle yaptığınız çizim kaydedilmeyecek, sayfa değişince silinir.";pop.append(w)}
   if(m.t==="pen"&&m.v==="pdf")penInFootnote(m).then(fn=>{if(fn&&popMark===m&&!pop.hidden){const w=document.createElement("div");w.className="popwarn fn";w.textContent="Dipnot bölümüne çizdiniz: yazı görünümüne geçince bu çizimi göremezsiniz.";pop.append(w)}}).catch(()=>{});
@@ -3032,6 +3127,7 @@ zoomEl.addEventListener("wheel",e=>{if(!Z)return;e.preventDefault();const d=e.de
 
 /* ============ notes ============ */
 const notesEl=$("notes"),nPaper=$("nPaper"),nText=$("nText"),nCanvas=$("nCanvas"),nBody=$("nBody"),nInk=$("nInk");
+const nEditor=$("nEditor"),nEdBody=$("nEdBody"),nStrip=$("nStrip"),nNum=$("nNum"),nNumOf=$("nNumOf"),nCap=$("nCap"),nEdNum=$("nEdNum");
 let noteIdx=0,noteDraw=false,penColor=LS.get("notrenk",NOTE_COLORS[0]),eraser=false,paperW=0,paperH=0,committed=null;
 const newNote=()=>({id:uid(),text:"",strokes:[],at:Date.now()});
 function curNote(){if(!ek.notes.length)ek.notes.push(newNote());noteIdx=Math.min(Math.max(0,noteIdx),ek.notes.length-1);return ek.notes[noteIdx]}
@@ -3054,8 +3150,8 @@ function renderRate(){const box=$("nRate");box.textContent="";const m=cur&&cur.m
   st.addEventListener("keydown",e=>{const v=Math.round(m.rating||0);if(e.key==="ArrowRight"||e.key==="ArrowUp"){set(v+1);e.preventDefault()}else if(e.key==="ArrowLeft"||e.key==="ArrowDown"){set(Math.max(1,v-1));e.preventDefault()}});
   const clr=el("button","rclear","Kaldır");clr.addEventListener("click",()=>{delete m.rating;rateOpen=false;metas.put(m);renderRate()});
   paint();row.append(lab,st,out,clr)}
-function openNotes(_tab,rate){if(!ek)return;if(cur&&pdfBook()&&ek.marks.some(m=>m.v==="yazi"&&m.t==="pen"))syncYaziOnPdf().then(()=>{if(!notesEl.hidden)renderMarkList()});hidePop();rateOpen=!!rate;renderRate();noteIdx=LS.get("notsayfa:"+cur.key,ek.notes.length-1);curNote();notesEl.hidden=false;
-  setNoteMode(noteDraw);renderTabs();renderMarkList();nBody.scrollTop=0;requestAnimationFrame(()=>{sizePaper(true);loadNote()})}
+function openNotes(_tab,rate){if(!ek)return;if(cur&&pdfBook()&&ek.marks.some(m=>m.v==="yazi"&&m.t==="pen"))syncYaziOnPdf().then(()=>{if(!notesEl.hidden)renderMarkList()});hidePop();rateOpen=!!rate;renderRate();nSyncPageNotes();noteIdx=LS.get("notsayfa:"+cur.key,ek.notes.length-1);curNote();notesEl.hidden=false;nMigrate();
+  nEditor.hidden=true;nSetTab(_tab==="marks"?"marks":LS.get("notsekme","notes"));renderTabs();renderMarkList();requestAnimationFrame(()=>{nLayoutStrip();nScrollTo(noteIdx,false);nNudge()})}
 // every mark in the book, by page: tap to go there, copy to the open note page, or delete
 // PROTOTİP: "Çizgilerim" listesi. (1) Aynı sayfada, aynı türde, üst üste gelen çizgiler tek satır olur (kayıtlar silinmez, yalnız liste birleşir).
 // (2) Çizgi kitaptaki gibi gösterilir: fosforlu = renkli zemin, altı çizili = alt çizgi, üstü çizili = orta çizgi. (3) Kalemle çizimler sayfa başına tek resimdir: çizimin bulunduğu bölge.
@@ -3069,7 +3165,7 @@ function buildMarkEntries(){const marks=ek.marks.slice().sort((a,b)=>(a.p-b.p)||
   for(const m of marks){
     if(m.t==="pen"&&m.nl===false&&!m.note)continue;   // notlara eklenmesi istenmemiş kalem çizimi
     if(m.t==="pen"&&m.pts&&m.pts.length){const g=m.v==="pdf"?m:yaziOnPdf.get(yKey(m));   // yazı görünümünde çizilen: basılı sayfadaki karşılığı bulunduysa onun yeri
-      if(g&&g.p){let e=pens.get(g.p);if(!e){e={kind:"pen",p:g.p,marks:[],geo:[]};pens.set(g.p,e);entries.push(e)}e.marks.push(m);e.geo.push(g);continue}}
+      if(g&&g.p)continue;}   // a pen drawing on a printed page is a note page now (Notlarım)
     if(m.t==="pen"){entries.push({kind:"penold",p:m.p,marks:[m]});continue}
     const e=entries.find(x=>x.kind==="text"&&sameSpot(x.marks[0],m));
     if(e){e.marks.push(m);continue}
@@ -3095,7 +3191,7 @@ async function makeThumb(e){const box=entryBox(e);if(!box||!cur||!cur.doc)return
   const url=out.toDataURL("image/jpeg",.82);thumbCache.set(key,url);if(thumbCache.size>40)thumbCache.delete(thumbCache.keys().next().value);return url}
 function styleQuote(span,m){const t=m.t;span.style.setProperty("--mc",m.c);if(t==="hl")span.style.setProperty("--mcb",hexA(m.c,.55))}
 function renderMarkList(){const box=$("nMarks");box.textContent="";const token=++markListToken;const entries=buildMarkEntries();
-  $("nMarksHead").textContent="Çizgilerim"+(entries.length?" · "+entries.length:"");
+  $("nMarksHead").textContent="İşaretlerim"+(entries.length?" · "+entries.length:"");
   if(!entries.length){box.append(el("div","nempty","Kitapta kalemlerle çizdiğin yerler burada toplanır. Dokununca o sayfaya gider."));return}
   const thumbs=[];let lastP=null;
   for(const e of entries){
@@ -3105,28 +3201,220 @@ function renderMarkList(){const box=$("nMarks");box.textContent="";const token=+
     const body=r.querySelector(".mbody");
     const needsPic=e.kind==="pen"||(e.kind==="text"&&!m.s&&m.v==="pdf");
     if(e.kind==="text"&&m.s){const q=document.createElement("div");q.className="qt";const sp=document.createElement("span");styleQuote(sp,m);sp.className="qs-"+m.t;sp.textContent=m.s;q.append(sp);body.append(q);
-      r.setAttribute("aria-label",({hl:"Fosforlu",st:"Üstü çizili",ul:"Altı çizili"}[m.t]||"Çizgi")+": "+m.s)}
+      r.setAttribute("aria-label",({hl:"Fosforlu",st:"Üstü çizili",ul:"Altı çizili"}[m.t]||"İşaret")+": "+m.s)}
     else if(needsPic){const ph=document.createElement("div");ph.className="mthumb";const cap=document.createElement("div");cap.className="mcap";
       cap.textContent=e.kind==="pen"?(e.marks.length>1?e.marks.length+" kalem çizimi":"Kalemle çizim"):"Metinsiz işaret";body.append(ph,cap);thumbs.push([e,ph])}
     else{const q=document.createElement("div");q.className="qt";q.textContent=e.kind==="penold"?"Kalemle çizim":"Metinsiz işaret";body.append(q)}
     for(const x of e.marks)if(x.note){const n=document.createElement("div");n.className="qn";n.textContent="Not: "+x.note;body.append(n);n.addEventListener("click",ev=>{ev.stopPropagation();editMarkNote(x)})}
-    r.querySelector(".del").addEventListener("click",ev=>{ev.stopPropagation();removeMarks(e.marks,e.kind==="pen"?"Sayfadaki kalem çizimleri silindi.":"Çizgi silindi.")});
+    r.querySelector(".del").addEventListener("click",ev=>{ev.stopPropagation();removeMarks(e.marks,e.kind==="pen"?"Sayfadaki kalem çizimleri silindi.":"İşaret silindi.")});
     r.addEventListener("click",()=>jumpTo({v:m.v,p:m.p,para:m.para!=null?m.para:(m.segs?m.segs[0][0]:null)}));
     box.append(r)}
   (async()=>{for(const [e,ph] of thumbs){if(token!==markListToken)return;
     try{const url=await makeThumb(e);if(token!==markListToken)return;if(url){const im=new Image();im.src=url;im.alt="Çizimin bulunduğu bölge";ph.append(im)}else ph.remove()}catch{ph.remove()}}})()}
-function closeNotes(){if(notesEl.hidden)return;nText.blur();notesEl.hidden=true;flushEk()}
+function closeNotes(){if(notesEl.hidden)return;nText.blur();nEditor.hidden=true;nGrid.hidden=true;notesEl.hidden=true;nFab.hidden=true;flushEk()}
 $("nClose").addEventListener("click",closeNotes);
 $("nShare").addEventListener("click",openShare);
-function renderTabs(){const t=$("nTabs");t.textContent="";
-  ek.notes.forEach((n,i)=>{const b=document.createElement("button");b.className="ntab";b.textContent=String(i+1);b.setAttribute("aria-label","Not sayfası "+(i+1));b.setAttribute("aria-pressed",String(i===noteIdx));
-    b.addEventListener("click",()=>{noteIdx=i;LS.set("notsayfa:"+cur.key,i);renderTabs();loadNote()});t.append(b)});
-  const add=document.createElement("button");add.className="ntab";add.textContent="+ Yeni sayfa";
-  add.addEventListener("click",()=>{ek.notes.push(newNote());noteIdx=ek.notes.length-1;LS.set("notsayfa:"+cur.key,noteIdx);saveEk();renderTabs();loadNote()});t.append(add)}
-function loadNote(){const n=curNote();nText.value=n.text||"";drawNote()}
-nText.addEventListener("input",()=>{curNote().text=nText.value;saveEk()});
-$("nDel").addEventListener("click",()=>{const n=curNote();if((n.text||"").trim()||n.strokes.length){if(!confirm("Not sayfası "+(noteIdx+1)+" silinsin mi?"))return}
-  ek.notes.splice(noteIdx,1);if(!ek.notes.length)ek.notes.push(newNote());noteIdx=Math.min(noteIdx,ek.notes.length-1);LS.set("notsayfa:"+cur.key,noteIdx);saveEk();renderTabs();loadNote();toast("Not sayfası silindi.")});
+/* ---- the strip of note pages: native sideways scrolling that snaps to a card, small pictures made only when they come into view ---- */
+let nCW=240,nCur=0,nRaf=0,nSaveT=0,nTouch=false,nSettleT=0,nScrubbing=false;const N_GAP=12;const nScrub=$("nScrub"),nArrL=$("nPrev"),nArrR=$("nNext");
+function nSetTab(t){notesEl.dataset.tab=t;LS.set("notsekme",t);for(const b of $("nTabBar").children)b.setAttribute("aria-selected",String(b.dataset.nt===t))}
+for(const b of $("nTabBar").children)b.addEventListener("click",()=>{nSetTab(b.dataset.nt);if(b.dataset.nt==="notes")requestAnimationFrame(()=>{nLayoutStrip();nScrollTo(noteIdx,false)})});
+const nIO=typeof IntersectionObserver==="function"?new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting)nFillCard(e.target)},{root:nStrip,rootMargin:"0px 150% 0px 150%"}):null;
+function nFillCard(card,force){if(!card||card.classList.contains("nadd"))return;const i=+card.dataset.i,n=ek&&ek.notes[i];if(!n)return;
+  const w=card.parentElement===nGrTiles?nGrCW:nCW;
+  if(!force&&card.dataset.f===String(w))return;card.dataset.f=String(w);
+  const tx=card.querySelector(".nctx");tx.textContent=n.text||"";
+  const tg=card.querySelector(".nctag");tg.hidden=n.kind!=="pg";if(n.kind==="pg")tg.textContent="Kitap s. "+n.p;
+  const cv=card.querySelector(".ncst"),cl=card.querySelector(".nccl"),dpr=Math.min(devicePixelRatio||1,2),h=Math.round(w*1.5);cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);
+  const c=cv.getContext("2d");c.setTransform(dpr,0,0,dpr,0,0);let below=false;
+  for(const st of n.strokes||[]){paintStroke(c,st,w);if(!st.erase&&st.p.some(q=>q[1]>1.5))below=true}
+  const more=()=>{card.querySelector(".ncmore").hidden=!(below||tx.scrollHeight>h+2)};more();
+  card.style.setProperty("--clip","0px");cl.width=0;cl.height=0;
+  if(n.kind==="pg"&&cur&&pdfBook())nRenderClip(n,w,dpr).then(r=>{if(card.dataset.f!==String(w)||!r)return;cl.width=r.canvas.width;cl.height=r.canvas.height;cl.getContext("2d").drawImage(r.canvas,0,0);cl.style.height=r.h+"px";card.style.setProperty("--clip",r.h+"px");more()}).catch(()=>{})}
+function nCard(i){const b=document.createElement("button");b.type="button";b.className="ncard";b.dataset.i=i;b.setAttribute("aria-label","Not sayfası "+(i+1));
+  b.innerHTML='<div class="ncpaper"><canvas class="nccl"></canvas><div class="nctx"></div><canvas class="ncst"></canvas></div><span class="nctag" hidden></span><span class="ncnum">'+(i+1)+'</span><span class="ncmore" hidden></span>';
+  b.addEventListener("click",e=>{if(b.dataset.skip||Date.now()<nNoClickUntil)return;nOpenEditor(i,b)});return b}
+function renderTabs(){if(!ek)return;if(nIO)nIO.disconnect();nStrip.textContent="";
+  ek.notes.forEach((n,i)=>{const c=nCard(i);nStrip.append(c);if(nIO)nIO.observe(c)});
+  const add=document.createElement("button");add.type="button";add.className="ncard nadd";add.setAttribute("aria-label","Yeni not sayfası");add.innerHTML='<span><span class="plus">+</span>Yeni sayfa</span>';
+  add.addEventListener("click",nNewAtEnd);nStrip.append(add);const keep=noteIdx;nLayoutStrip();noteIdx=keep;nScrollTo(keep,false);nScrub.max=String(Math.max(0,ek.notes.length-1));nScrub.hidden=ek.notes.length<5;nUpdateNum(false)}
+function nLayoutStrip(){if(notesEl.hidden||!nStrip.clientWidth)return;const W=nStrip.clientWidth,H=nStrip.clientHeight;
+  const cw=Math.floor(Math.max(150,Math.min(W*.54,(H-10)/1.5,300)));if(cw!==nCW){nCW=cw;for(const c of nStrip.children)delete c.dataset.f}
+  nStrip.style.setProperty("--cw",nCW+"px");if(!nIO)for(const c of nStrip.children)nFillCard(c);nOnScroll()}
+function nScrollTo(i,smooth){if(!nStrip.clientWidth)return;nStrip.scrollTo({left:Math.max(0,i)*(nCW+N_GAP),behavior:smooth&&!reduce?"smooth":"auto"})}
+function nUpdateNum(onAdd){const N=ek?ek.notes.length:0;nNumOf.textContent="/ "+N;if(document.activeElement!==nNum)nNum.value=N?String(nCur+1):"";
+  nCap.textContent="";if(onAdd){nCap.append(el("b","","Yeni sayfa"))}else if(N){nCap.append(el("b","","Not "+(nCur+1)))}}
+function nOnScroll(){if(!ek)return;const step=nCW+N_GAP,N=ek.notes.length,f=nStrip.scrollLeft/step,c=Math.max(0,Math.min(N,Math.round(f)));
+  nCur=Math.min(c,Math.max(0,N-1));if(nEditor.hidden&&nCur!==noteIdx){noteIdx=nCur;clearTimeout(nSaveT);nSaveT=setTimeout(()=>{if(cur)LS.set("notsayfa:"+cur.key,noteIdx)},300)}
+  const lo=Math.max(0,Math.floor(f)-1),hi=Math.min(N,Math.ceil(f)+1);
+  for(let k=lo;k<=hi;k++){const card=nStrip.children[k];if(!card)continue;const d=Math.min(1,Math.abs(f-k));card.style.setProperty("--s",(1-.14*d).toFixed(3));card.style.setProperty("--o",(1-.3*d).toFixed(3));card.style.setProperty("--r",(Math.max(-1,Math.min(1,k-f))*-16).toFixed(1)+"deg")}
+  if(!nScrubbing)nScrub.value=Math.min(+nScrub.max,f);nArrL.hidden=f<.3;nArrR.hidden=f>N-.3;
+  nUpdateNum(c===N)}
+nStrip.addEventListener("scroll",()=>{if(!nRaf)nRaf=requestAnimationFrame(()=>{nRaf=0;nOnScroll()});nSettleSoon()},{passive:true});
+function nSettleSoon(){}   // one card at a time: the browser snaps to a card by itself
+let nWheelT=0;nStrip.addEventListener("wheel",e=>{e.preventDefault();const d=Math.abs(e.deltaY)>Math.abs(e.deltaX)?e.deltaY:e.deltaX;if(!d||Date.now()-nWheelT<420)return;nWheelT=Date.now();nScrollTo(Math.max(0,Math.min(ek.notes.length,nCur+(d>0?1:-1))),true)},{passive:false});
+$("nNew").addEventListener("click",nNewAtEnd);
+nArrL.addEventListener("click",()=>nScrollTo(Math.max(0,nCur-1),true));nArrR.addEventListener("click",()=>nScrollTo(Math.min(ek.notes.length-1,nCur+1),true));
+// a thin bar to run through many notes quickly
+nScrub.addEventListener("input",()=>{nScrubbing=true;nStrip.scrollLeft=(+nScrub.value)*(nCW+N_GAP)});
+nScrub.addEventListener("change",()=>{nScrubbing=false;nSettleSoon()});
+nScrub.addEventListener("pointerup",()=>{nScrubbing=false;nSettleSoon()});
+// the number box: type a page number and that page comes to the front
+function nJump(){const v=parseInt(nNum.value,10),N=ek.notes.length;nNum.placeholder="";if(v&&N){const i=Math.max(1,Math.min(N,v))-1;nScrollTo(i,true);nNum.value=String(i+1)}else nNum.value=N?String(Math.min(nCur,N-1)+1):""}
+nNum.addEventListener("focus",()=>{nNum.placeholder=nNum.value;nNum.value=""});
+nNum.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();nJump();nNum.blur()}});
+nNum.addEventListener("blur",()=>{if(ek)nJump()});
+nNum.addEventListener("input",()=>{nNum.value=nNum.value.replace(/\D/g,"").slice(0,4)});
+document.addEventListener("keydown",e=>{if(notesEl.hidden||!nEditor.hidden||/^(INPUT|TEXTAREA)$/.test(e.target.tagName))return;
+  if(e.key==="ArrowRight"){nScrollTo(Math.min(ek.notes.length,nCur+1),true);e.preventDefault()}else if(e.key==="ArrowLeft"){nScrollTo(Math.max(0,nCur-1),true);e.preventDefault()}
+  else if(e.key==="Enter"&&nCur<ek.notes.length){nOpenEditor(nCur,nStrip.children[nCur]);e.preventDefault()}});
+// the first time, the strip slides a little and comes back: it shows by itself that it can be moved
+function nNudge(){if(reduce||LS.get("nserit-ipucu",0)||!ek||ek.notes.length<2||notesEl.dataset.tab==="marks"&&innerWidth<900)return;LS.set("nserit-ipucu",1);
+  setTimeout(()=>{if(notesEl.hidden||!nEditor.hidden)return;const from=nStrip.scrollLeft;nStrip.style.scrollSnapType="none";nStrip.scrollTo({left:from+(nCW+N_GAP)*.45,behavior:"smooth"});setTimeout(()=>{nScrollTo(noteIdx,true);setTimeout(()=>{nStrip.style.scrollSnapType=""},600)},650)},700)}
+
+/* ===== notes made from the pen drawings in the book: one note page for each book page, with the clipping on top ===== */
+let nNoClickUntil=0;
+/* ===== older notes in the new page layout: done once for each book, automatically (the notes themselves keep their text and drawings; a long one is cut into pages at line ends, and "Geri al" puts it back) ===== */
+const EK_V=2;
+function nMigrate(){if(!ek||(ek.v||1)>=EK_V)return;
+  const was=nEditor.hidden;nEditor.hidden=false;nEditor.style.visibility="hidden";
+  const before=ek.notes.slice(),orig=new Map(before.map(n=>[n,n.text])),out=[];let extra=0;
+  try{sizePaper(true);
+    if(paperW>0)for(const n of ek.notes){const t=n.text||"";if(n.kind==="pg"||!t.trim()||nFits(t)){out.push(n);continue}
+      const ch=nChunks(t);n.text=ch[0];out.push(n);for(const c of ch.slice(1)){const m=newNote();m.text=c;out.push(m);extra++}}
+    else return}   // the page could not be measured now: try again the next time
+  finally{nEditor.style.visibility="";nEditor.hidden=was}
+  if(paperW>0){ek.notes=out;ek.v=EK_V;saveEk()}
+  if(extra)setTimeout(()=>toast("Eski notların yeni sayfa düzenine uyarlandı: "+extra+" yeni sayfa açıldı.",{label:"Geri al",fn:()=>{ek.notes=before;for(const[n,t]of orig)n.text=t;noteIdx=Math.min(noteIdx,ek.notes.length-1);saveEk();renderTabs()}}),400)}
+const penDone=m=>m.t==="pen"&&m.nl!==false;
+function nPenGeo(m){if(m.v==="pdf")return m;const g=m.v==="yazi"?yaziOnPdf.get(yKey(m)):null;return g&&g.p?g:null}
+function nPenPages(){const pages=new Map();if(!ek)return pages;
+  for(const m of ek.marks){if(!penDone(m)||!m.pts||!m.pts.length)continue;const g=nPenGeo(m);if(!g||!g.pts||!g.pts.length)continue;
+    let e=pages.get(g.p);if(!e){e={p:g.p,marks:[],pts:[]};pages.set(g.p,e)}e.marks.push(m);for(const q of g.pts)e.pts.push(q)}
+  return pages}
+function nSyncPageNotes(){if(!ek||!cur||!pdfBook())return false;const pages=nPenPages();let ch=false;
+  for(const n of ek.notes.slice()){if(n.kind!=="pg")continue;if(!pages.has(n.p)&&!(n.text||"").trim()&&!(n.strokes||[]).length){ek.notes.splice(ek.notes.indexOf(n),1);ch=true}}
+  for(const p of[...pages.keys()].sort((a,b)=>a-b)){if(!ek.notes.some(n=>n.kind==="pg"&&n.p===p)){const n=newNote();n.kind="pg";n.p=p;ek.notes.push(n);ch=true}}
+  if(!ek.notes.length)ek.notes.push(newNote());if(ch)saveEk();return ch}
+// the part of the book page that holds the drawings, as wide as the note and as tall as the drawings need (in whole lines, so the ruled lines go on under it)
+async function nClipGeo(n,w){const pens=nPenPages().get(n.p);if(!pens||!pens.pts.length)return null;
+  const cb=cropBox(),pg=await cur.doc.getPage(n.p),v1=pg.getViewport({scale:1}),pw=v1.width*(cb.x1-cb.x0),ph=v1.height,sc=w/pw,lh=w/11.4;
+  let y0=1,y1=0;for(const q of pens.pts){if(q[1]<y0)y0=q[1];if(q[1]>y1)y1=q[1]}
+  y0=Math.max(cb.y0,y0-.025);y1=Math.min(cb.y1,y1+.025);if(y1-y0<.05){const mid=(y0+y1)/2;y0=Math.max(cb.y0,mid-.03);y1=Math.min(cb.y1,mid+.03)}
+  const capPx=(cb.y1-cb.y0)*ph*sc,hpx=(y1-y0)*ph*sc;let h=Math.max(lh*2,Math.ceil(hpx/lh)*lh);if(h>capPx)h=Math.max(lh*2,Math.floor(capPx/lh)*lh);
+  const span=h/(ph*sc);let a=y0-(span-(y1-y0))/2;a=Math.max(cb.y0,Math.min(a,cb.y1-span));
+  return{h,cb2:{x0:cb.x0,x1:cb.x1,y0:a,y1:a+span},sig:pens.marks.map(m=>m.id+":"+m.pts.length).join(",")+"|"+[cb.x0,cb.x1,cb.y0,cb.y1].map(v=>v.toFixed(3)).join(",")}}
+const nClipCache=new Map();
+async function nRenderClip(n,w,dpr){const g=await nClipGeo(n,w);if(!g)return null;const key=cur.key+"|"+n.id+"|"+Math.round(w)+"|"+dpr+"|"+g.sig;
+  if(nClipCache.has(key))return nClipCache.get(key);
+  const job=(async()=>{const pg=await cur.doc.getPage(n.p),v1=pg.getViewport({scale:1}),cb=g.cb2,W=Math.round(w*dpr),H=Math.round(g.h*dpr);
+    const vp=pg.getViewport({scale:w/(v1.width*(cb.x1-cb.x0))*dpr});
+    const c=document.createElement("canvas");c.width=W;c.height=H;const ctx=c.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,W,H);
+    await pg.render({canvasContext:ctx,viewport:vp,transform:[1,0,0,1,-cb.x0*vp.width,-cb.y0*vp.height]}).promise;
+    tint(c,THEMES.kitap);const was=night;night=false;try{paintMarks(ctx,n.p,W,H,cb,dpr)}finally{night=was}
+    return{canvas:c,h:g.h}})();
+  nClipCache.set(key,job);job.catch(()=>nClipCache.delete(key));while(nClipCache.size>30)nClipCache.delete(nClipCache.keys().next().value);return job}
+const nClip=$("nClip");let nClipTok=0;
+async function nApplyClip(){const n=curNote(),tok=++nClipTok;nClip.hidden=true;nPaper.style.setProperty("--clip","0px");
+  if(n.kind!=="pg"||!cur||!pdfBook()||!paperW)return;
+  let r=null;try{r=await nRenderClip(n,paperW,Math.min(devicePixelRatio||1,2.5))}catch{}
+  if(tok!==nClipTok||!r)return;nClip.width=r.canvas.width;nClip.height=r.canvas.height;nClip.getContext("2d").drawImage(r.canvas,0,0);nClip.hidden=false;nPaper.style.setProperty("--clip",r.h+"px");nWarnCheck()}
+
+/* ===== the overview: all the small pages together; long press and drag to change the order ===== */
+const nGrid=$("nGrid"),nGrTiles=$("nGrTiles"),nGrBody=$("nGrBody");let nGrCW=100,nGrIO=null,nTd=null;
+function nGridOpen(){if(!ek||notesEl.hidden||!nEditor.hidden)return;nGrid.hidden=false;nGridBuild()}
+function nGridClose(){nGrid.hidden=true;if(nGrIO)nGrIO.disconnect();nStripRefresh()}
+function nGridBuild(){if(nGrIO)nGrIO.disconnect();nGrTiles.textContent="";const W=nGrBody.clientWidth-28,cols=W>=900?5:W>=600?4:3,gap=12;
+  nGrCW=Math.max(70,Math.floor((W-gap*(cols-1))/cols));nGrTiles.style.setProperty("--cols",cols);nGrTiles.style.setProperty("--cw",nGrCW+"px");
+  nGrIO=typeof IntersectionObserver==="function"?new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting)nFillCard(e.target)},{root:nGrBody,rootMargin:"200px 0px"}):null;
+  ek.notes.forEach((n,i)=>{const c=nCard(i);c.classList.toggle("cur",i===noteIdx);nBindTile(c);nGrTiles.append(c);if(nGrIO)nGrIO.observe(c);else nFillCard(c)});
+  const add=document.createElement("button");add.type="button";add.className="ncard nadd";add.setAttribute("aria-label","Yeni not");add.innerHTML='<span><span class="plus">+</span>Yeni not</span>';
+  add.addEventListener("click",()=>{nGrid.hidden=true;nNewAtEnd()});nGrTiles.append(add);
+  $("nGrTitle").textContent="Tüm notlar · "+ek.notes.length}
+$("nGridBtn").addEventListener("click",nGridOpen);$("nGrBack").addEventListener("click",nGridClose);
+function nBindTile(c){let timer=0,cand=false,sx=0,sy=0;
+  c.addEventListener("pointerdown",e=>{if(e.button>0||nTd)return;sx=e.clientX;sy=e.clientY;cand=true;clearTimeout(timer);if(e.pointerType==="mouse")return;const id=e.pointerId;timer=setTimeout(()=>{if(cand)nStartDrag(c,id,sx,sy)},380)});
+  c.addEventListener("pointermove",e=>{if(!cand||nTd)return;const d=Math.hypot(e.clientX-sx,e.clientY-sy);if(e.pointerType==="mouse"){if(d>6){cand=false;nStartDrag(c,e.pointerId,sx,sy)}}else if(d>8){clearTimeout(timer);cand=false}});
+  for(const t of["pointerup","pointercancel"])c.addEventListener(t,()=>{clearTimeout(timer);cand=false});
+  c.addEventListener("contextmenu",e=>e.preventDefault())}
+function nStartDrag(c,id,x,y){const r=c.getBoundingClientRect(),g=c.cloneNode(true);g.classList.add("ngghost");g.classList.remove("cur","moving");g.style.width=r.width+"px";g.style.height=r.height+"px";g.style.setProperty("--cw",r.width+"px");g.style.left=x+"px";g.style.top=y+"px";document.body.append(g);
+  c.classList.add("moving");c.dataset.skip="1";try{c.setPointerCapture(id)}catch{}nTd={c,g,before:ek.notes.slice(),curNote:ek.notes[noteIdx],sc:0,raf:0};if(navigator.vibrate)try{navigator.vibrate(12)}catch{}}
+document.addEventListener("pointermove",e=>{if(!nTd)return;nTd.g.style.left=e.clientX+"px";nTd.g.style.top=e.clientY+"px";
+  const el=document.elementFromPoint(e.clientX,e.clientY),t=el&&el.closest&&el.closest(".ncard:not(.nadd):not(.ngghost)");
+  if(t&&t!==nTd.c&&t.parentElement===nGrTiles){const r=t.getBoundingClientRect();if(e.clientX<r.left+r.width/2)t.before(nTd.c);else t.after(nTd.c)}
+  const br=nGrBody.getBoundingClientRect();nTd.sc=e.clientY<br.top+70?-10:e.clientY>br.bottom-70?10:0;
+  if(nTd.sc&&!nTd.raf){const step=()=>{if(!nTd||!nTd.sc){if(nTd)nTd.raf=0;return}nGrBody.scrollTop+=nTd.sc;nTd.raf=requestAnimationFrame(step)};nTd.raf=requestAnimationFrame(step)}});
+function nEndDrag(){const d=nTd;nTd=null;if(!d)return;cancelAnimationFrame(d.raf);d.g.remove();d.c.classList.remove("moving");setTimeout(()=>delete d.c.dataset.skip,350);
+  const order=[...nGrTiles.querySelectorAll(".ncard:not(.nadd)")].map(t=>+t.dataset.i);if(order.every((v,i)=>v===i))return;
+  ek.notes=order.map(i=>d.before[i]);noteIdx=Math.max(0,ek.notes.indexOf(d.curNote));LS.set("notsayfa:"+cur.key,noteIdx);saveEk();renderTabs();nGridBuild();
+  toast("Sıra değişti.",{label:"Geri al",fn:()=>{ek.notes=d.before;noteIdx=Math.max(0,ek.notes.indexOf(d.curNote));LS.set("notsayfa:"+cur.key,noteIdx);saveEk();renderTabs();if(!nGrid.hidden)nGridBuild()}})}
+document.addEventListener("pointerup",nEndDrag);document.addEventListener("pointercancel",nEndDrag);
+document.addEventListener("touchmove",e=>{if(nTd)e.preventDefault()},{passive:false});
+// a long press on the strip opens the overview too
+{let lp=0,lx=0,ly=0;nStrip.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"||nTd)return;lx=e.clientX;ly=e.clientY;clearTimeout(lp);lp=setTimeout(()=>{nStrip.dataset.lp="1";nNoClickUntil=Date.now()+900;nGridOpen();setTimeout(()=>delete nStrip.dataset.lp,500)},650)});
+  nStrip.addEventListener("pointermove",e=>{if(Math.hypot(e.clientX-lx,e.clientY-ly)>8)clearTimeout(lp)});for(const t of["pointerup","pointercancel"])nStrip.addEventListener(t,()=>clearTimeout(lp));
+  nStrip.addEventListener("click",e=>{if(nStrip.dataset.lp){e.stopPropagation();e.preventDefault()}},true)}
+function nNewAtEnd(){ek.notes.push(newNote());noteIdx=ek.notes.length-1;LS.set("notsayfa:"+cur.key,noteIdx);saveEk();renderTabs();nScrollTo(noteIdx,false);nOpenEditor(noteIdx,null)}
+// a page opens big: it grows out of its card
+function nOpenEditor(i,card){noteIdx=Math.min(i,ek.notes.length-1);LS.set("notsayfa:"+cur.key,noteIdx);nEditor.hidden=false;setNoteMode(noteDraw);nEdNumSet();
+  if(card&&!reduce&&nEditor.animate){const r=card.getBoundingClientRect();nEditor.animate([{transform:"translate("+r.left+"px,"+r.top+"px) scale("+(r.width/innerWidth)+","+(r.height/innerHeight)+")",opacity:.35},{transform:"none",opacity:1}],{duration:230,easing:"cubic-bezier(.2,.8,.2,1)"})}
+  requestAnimationFrame(()=>{sizePaper(true);loadNote();nEdBody.scrollTop=0;nFabUpdate()})}
+function nEdClose(){if(nEditor.hidden)return;nText.blur();nEditor.hidden=true;nFab.hidden=true;nWarn.hidden=true;nStripRefresh();if(!nGrid.hidden)nGridBuild()}
+function nStripRefresh(){const c=nStrip.children[noteIdx];nFillCard(c,true);nLayoutStrip();nScrollTo(noteIdx,false);nUpdateNum(false)}
+function nEdNumSet(){nEdNum.textContent=(noteIdx+1)+" / "+ek.notes.length}
+$("nEdBack").addEventListener("click",nEdClose);
+document.addEventListener("keydown",e=>{if(e.key!=="Escape"||tsSel!=null||!$("secSheet").hidden)return;if(!nEditor.hidden)nEdClose();else if(!nGrid.hidden)nGridClose()});
+function loadNote(){const n=curNote();nText.value=n.text||"";nText.scrollTop=0;if(!nEditor.hidden)nEdNumSet();drawNote();nSnap();nWarnCheck();nFabUpdate();nApplyClip()}
+/* ---- a full page: typing stops, a long paste is offered in three ways ---- */
+const nMeas=document.createElement("textarea");nMeas.setAttribute("aria-hidden","true");nMeas.tabIndex=-1;nMeas.className="nmeas";nMeas.readOnly=true;nPaper.append(nMeas);
+const nFits=t=>{nMeas.value=t;return nMeas.scrollHeight<=nMeas.clientHeight+1};
+const nOver=()=>nText.scrollHeight>nText.clientHeight+1;
+const nLines=t=>{nMeas.value=t;const lh=paperW/11.4;return Math.max(0,Math.round((nMeas.scrollHeight-lh*.875)/lh))};
+// how much of `ins` fits between `base` and `after` (cut at a space or line end, never in the middle of a word)
+function nFitK(base,ins,after){let lo=0,hi=Math.min(ins.length,8000);while(lo<hi){const mid=(lo+hi+1)>>1;if(nFits(base+ins.slice(0,mid)+after))lo=mid;else hi=mid-1}
+  let k=lo;if(k<ins.length&&k>0&&!/\s/.test(ins[k])&&!/\s/.test(ins[k-1])){let j=k;while(j>0&&!/\s/.test(ins[j-1]))j--;if(j>0)k=j}return k}   // cut at a space or a line end: only when the cut falls inside a word, step back to the word's start
+function nChunks(text){const out=[];let rest=text.replace(/^\s+/,"");while(rest.length){let k=nFitK("",rest,"");if(k<=0)k=1;out.push(rest.slice(0,k).replace(/\s+$/,""));rest=rest.slice(k).replace(/^[ \t]*\r?\n?/,"").replace(/^\s+/,"")}return out.length?out:[""]}
+let nPrev={v:"",s:0,e:0},nComp=false;
+function nSnap(){nPrev={v:nText.value,s:nText.selectionStart,e:nText.selectionEnd}}
+function nGo(i){noteIdx=i;LS.set("notsayfa:"+cur.key,i);renderTabs();nEdNumSet();loadNote()}
+function nAsk(title,html,buttons){const sh=tsSheet("<h3>"+title+"</h3><p>"+html+"</p>");const a=el("div","acts col");
+  for(const[txt,cls,fn]of buttons){const b=el("button",cls||"",txt);b.type="button";b.addEventListener("click",()=>{tsSheetOff();if(fn)fn()});a.append(b)}sh.append(a)}
+function nNewPageAfter(text){const n=newNote();n.text=text.replace(/^\s+/,"");ek.notes.splice(noteIdx+1,0,n);saveEk();nGo(noteIdx+1);nText.focus();try{nText.setSelectionRange(n.text.length,n.text.length)}catch{}}
+function nUndoer(n,oldText,ids,idx,go){return()=>{ek.notes=ek.notes.filter(x=>!ids.includes(x.id));n.text=oldText;saveEk();nGo(Math.min(go,ek.notes.length-1))}}
+function nDoPaste(base,after,here,rest,split){const n=curNote(),idx=noteIdx,oldText=n.text||"",ids=[];n.text=base+here+after;
+  if(split&&rest){let at=idx+1;for(const c of nChunks(rest)){const m=newNote();m.text=c;ids.push(m.id);ek.notes.splice(at++,0,m)}}
+  saveEk();nGo(split&&ids.length&&!here?idx+1:idx);
+  toast(split&&ids.length?"Metin "+(ids.length+(here?1:0))+" sayfaya bölündü.":"Sığmayan kısım yapıştırılmadı.",{label:"Geri al",fn:nUndoer(n,oldText,ids,idx,idx)})}
+function nPasteFull(p,ins){nText.value=p.v;try{nText.setSelectionRange(p.s,p.e)}catch{}
+  const base=p.v.slice(0,p.s),after=p.v.slice(p.e),k=nFitK(base,ins,after),here=ins.slice(0,k).replace(/\s+$/,""),rest=ins.slice(k).replace(/^[ \t]*\r?\n?/,"");
+  const fresh=rest.trim()?nChunks(rest).length:0,N=fresh+(here?1:0),lines=here?nLines(here):0;
+  const msg="Yapıştırdığın metin <b>"+N+" sayfa</b> tutuyor. "+(here?"Bu sayfaya sadece <b>ilk "+lines+" satırı</b> sığıyor.":"Bu sayfada yazacak yer kalmadı.");
+  const bt=[[N>1?N+" sayfaya böl":"Yeni sayfaya yapıştır","p",()=>nDoPaste(base,after,here,rest,true)]];
+  if(here)bt.push(["Sadece bu sayfaya sığanı yapıştır","",()=>nDoPaste(base,after,here,"",false)]);
+  bt.push(["Vazgeç","",null]);nAsk("Yapıştırılan metin",msg,bt)}
+function nTypedFull(p,ins){nText.value=p.v;try{nText.setSelectionRange(p.s,p.e)}catch{}
+  nAsk("Sayfa doldu","Bu sayfada yazacak yer kalmadı. Yeni sayfa açılsın mı?",[["Yeni sayfa aç","p",()=>nNewPageAfter(ins)],["Vazgeç","",null]])}
+function nAfterInput(){if(nText.scrollTop)nText.scrollTop=0;
+  if(!nOver()){curNote().text=nText.value;saveEk();nSnap();nWarnCheck();return}
+  const p=nPrev,v=nText.value,ins=v.slice(p.s,v.length-(p.v.length-p.e));
+  if(ins.length>60)nPasteFull(p,ins);else nTypedFull(p,ins)}
+nText.addEventListener("beforeinput",()=>{if(!nComp)nSnap()});
+nText.addEventListener("compositionstart",()=>{nSnap();nComp=true});
+nText.addEventListener("compositionend",()=>{nComp=false;nAfterInput()});
+nText.addEventListener("input",e=>{if(nComp||e.isComposing){curNote().text=nText.value;return}nAfterInput()});
+// an older, longer note does not fit the fixed page: it stays whole (nothing is cut away) and is offered in pages
+const nWarn=$("nWarn");
+function nWarnCheck(){if(!nWarn)return;const over=!notesEl.hidden&&!nEditor.hidden&&nOver();nWarn.hidden=!over;if(!over)return;nWarn.textContent="";nWarn.append(el("span","","Bu not sayfaya sığmıyor, taşan kısmı görünmüyor."));
+  const b=el("button","btn small","Sayfalara böl");b.type="button";b.addEventListener("click",()=>{const n=curNote(),idx=noteIdx,old=n.text||"",ch=nChunks(old),ids=[];n.text=ch[0];let at=idx+1;for(const c of ch.slice(1)){const m=newNote();m.text=c;ids.push(m.id);ek.notes.splice(at++,0,m)}
+    saveEk();nGo(idx);toast("Not "+ch.length+" sayfaya bölündü.",{label:"Geri al",fn:nUndoer(n,old,ids,idx,idx)})});nWarn.append(b)}
+// the sheet is two pages tall: one button jumps between the two (a drawing finger cannot scroll)
+const nFab=$("nFab");let nFabDown=true;
+const nTop=()=>nPaper.getBoundingClientRect().top-nEdBody.getBoundingClientRect().top+nEdBody.scrollTop;
+function nFabUpdate(){if(!nFab)return;nFab.hidden=notesEl.hidden||nEditor.hidden;if(nFab.hidden)return;nFabDown=nEdBody.scrollTop<nTop()+paperW*1.5-nEdBody.clientHeight*.35;nFab.textContent=nFabDown?"↓ 2. sayfa":"↑ 1. sayfa"}
+nFab.addEventListener("click",()=>{nEdBody.scrollTo({top:nFabDown?nTop()+paperW*1.5-10:nTop()-10,behavior:reduce?"auto":"smooth"})});
+nEdBody.addEventListener("scroll",nFabUpdate,{passive:true});
+$("nDel").addEventListener("click",()=>{const idx=noteIdx,n=ek.notes[idx],marksBefore=ek.marks.slice();if(n.kind==="pg"){const e=nPenPages().get(n.p);if(e){const gone=new Set(e.marks);ek.marks=ek.marks.filter(m=>!gone.has(m));refreshMarks()}}ek.notes.splice(idx,1);let fresh=null;if(!ek.notes.length){fresh=newNote();ek.notes.push(fresh)}
+  noteIdx=Math.min(idx,ek.notes.length-1);LS.set("notsayfa:"+cur.key,noteIdx);saveEk();nEdClose();renderTabs();nScrollTo(noteIdx,false);
+  toast(n.kind==="pg"?"Not sayfası ve kitaptaki çizimleri silindi.":"Not sayfası silindi.",{label:"Geri getir",fn:()=>{if(n.kind==="pg"){ek.marks=marksBefore;refreshMarks()}if(fresh)ek.notes=ek.notes.filter(x=>x!==fresh);ek.notes.splice(Math.min(idx,ek.notes.length),0,n);noteIdx=Math.min(idx,ek.notes.length-1);saveEk();renderTabs();nScrollTo(noteIdx,false)}})});
 function setNoteMode(draw){noteDraw=draw;$("nWrite").setAttribute("aria-pressed",String(!draw));$("nDraw").setAttribute("aria-pressed",String(draw));
   nPaper.classList.toggle("draw",draw);nPaper.classList.toggle("write",!draw);nInk.hidden=!draw;if(draw){nText.blur();renderInk()}}
 $("nWrite").addEventListener("click",()=>{setNoteMode(false);nText.focus()});
@@ -3143,16 +3431,16 @@ function renderInk(){nInk.textContent="";
     b.addEventListener("click",()=>{eraserSize=i;LS.set("silgiboy",i);renderInk()});nInk.append(b)});
   const un=document.createElement("button");un.className="icon-btn";un.setAttribute("aria-label","Geri al");un.title="Geri al";
   un.innerHTML='<svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>';un.addEventListener("click",()=>{const n=curNote();if(n.strokes.pop()){saveEk();drawNote()}});nInk.append(un)}
-function sizePaper(force){const w=Math.floor(Math.min(760,nBody.clientWidth-24));if(!force&&w===paperW)return;
-  paperW=w;paperH=Math.max(420,Math.floor(Math.max(nBody.clientHeight-28,w*1.2)));
-  nPaper.style.width=w+"px";nPaper.style.height=paperH+"px";const dpr=Math.min(devicePixelRatio||1,2.5);nCanvas.width=Math.round(w*dpr);nCanvas.height=Math.round(paperH*dpr);drawNote()}
+function sizePaper(force){if(nEditor.hidden||nEdBody.clientWidth<100)return;const w=Math.floor(Math.min(560,nEdBody.clientWidth-24));if(!force&&w===paperW)return;
+  paperW=w;paperH=w*3;const lh=w/11.4;nPaper.style.width=w+"px";nPaper.style.height=paperH+"px";nPaper.style.setProperty("--lh",lh+"px");nPaper.style.setProperty("--pw",w+"px");
+  const dpr=Math.min(devicePixelRatio||1,2.5);nCanvas.width=Math.round(w*dpr);nCanvas.height=Math.round(paperH*dpr);drawNote();nWarnCheck();nFabUpdate();nApplyClip()}
 function strokePath(ctx,p,W){ctx.beginPath();ctx.moveTo(p[0][0]*W,p[0][1]*W);
   if(p.length<3){for(const q of p)ctx.lineTo(q[0]*W,q[1]*W);if(p.length===1)ctx.lineTo(p[0][0]*W+.01,p[0][1]*W)}
   else{for(let i=1;i<p.length-1;i++){ctx.quadraticCurveTo(p[i][0]*W,p[i][1]*W,(p[i][0]+p[i+1][0])/2*W,(p[i][1]+p[i+1][1])/2*W)}const l=p[p.length-1];ctx.lineTo(l[0]*W,l[1]*W)}
   ctx.stroke()}
 function paintStroke(ctx,s,W){ctx.save();if(s.erase){ctx.globalCompositeOperation="destination-out";ctx.strokeStyle="#000"}else ctx.strokeStyle=s.c;
   ctx.lineWidth=s.w*W;ctx.lineCap="round";ctx.lineJoin="round";strokePath(ctx,s.p,W);ctx.restore()}
-function drawNote(live){if(!ek||notesEl.hidden)return;const dpr=nCanvas.width/(paperW||1);
+function drawNote(live){if(!ek||notesEl.hidden||nEditor.hidden)return;const dpr=nCanvas.width/(paperW||1);
   if(!live){committed=committed||document.createElement("canvas");committed.width=nCanvas.width;committed.height=nCanvas.height;
     const c=committed.getContext("2d");c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,paperW,paperH);for(const s of curNote().strokes)paintStroke(c,s,paperW)}
   const ctx=nCanvas.getContext("2d");ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,nCanvas.width,nCanvas.height);if(committed)ctx.drawImage(committed,0,0);
@@ -3259,7 +3547,7 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState===
 /* rotate / resize */
 let rt=null,lastSize=innerWidth+"x"+innerHeight;
 // the on-screen keyboard also fires resize; never re-lay the book for it
-addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(async()=>{placeFoot();if(!notesEl.hidden)sizePaper();
+addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(async()=>{placeFoot();if(!notesEl.hidden){if(!nEditor.hidden)sizePaper();else{nLayoutStrip();nScrollTo(noteIdx,false)}}
   const s=innerWidth+"x"+innerHeight;if(!eng||s===lastSize||document.activeElement===pageInput)return;
   const [lw,lh]=lastSize.split("x").map(Number);if((coarse||innerWidth<700)&&innerWidth===lw&&innerHeight<lh&&innerHeight>lh*.4&&document.activeElement&&/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName))return;lastSize=s;
   if(busy)return;syncPanel();const m=modeFor();if(m!==mode){await setMode(m);return}
