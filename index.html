@@ -357,7 +357,7 @@ button{font:inherit;color:inherit}
 .nibtn svg{width:20px;height:20px;stroke:var(--ink);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .ngrid{position:fixed;inset:0;z-index:31;background:var(--desk);display:flex;flex-direction:column}
 .neditor{z-index:32}
-.ngbody{flex:1;min-height:0;overflow:auto;padding:14px 14px calc(14px + var(--sb));-webkit-overflow-scrolling:touch}
+.ngbody{flex:1;min-height:0;overflow:auto;overflow-anchor:none;padding:14px 14px calc(14px + var(--sb));-webkit-overflow-scrolling:touch}
 .ngtiles{display:grid;grid-template-columns:repeat(var(--cols,3),var(--cw,100px));gap:18px 12px;justify-content:center}
 .ngtiles .ncard{margin:0;transform:none;opacity:1;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .ngtiles .ncard.cur .ncpaper{outline:2.5px solid var(--accent);outline-offset:2px}
@@ -3338,11 +3338,13 @@ function nBindTile(c){let timer=0,cand=false,sx=0,sy=0;
   c.addEventListener("contextmenu",e=>e.preventDefault())}
 function nStartDrag(c,id,x,y){const r=c.getBoundingClientRect(),g=c.cloneNode(true);g.classList.add("ngghost");g.classList.remove("cur","moving");g.style.width=r.width+"px";g.style.height=r.height+"px";g.style.setProperty("--cw",r.width+"px");g.style.left=x+"px";g.style.top=y+"px";document.body.append(g);
   c.classList.add("moving");c.dataset.skip="1";try{c.setPointerCapture(id)}catch{}nTd={c,g,before:ek.notes.slice(),curNote:ek.notes[noteIdx],sc:0,raf:0};if(navigator.vibrate)try{navigator.vibrate(12)}catch{}}
-document.addEventListener("pointermove",e=>{if(!nTd)return;nTd.g.style.left=e.clientX+"px";nTd.g.style.top=e.clientY+"px";
-  const el=document.elementFromPoint(e.clientX,e.clientY),t=el&&el.closest&&el.closest(".ncard:not(.nadd):not(.ngghost)");
-  if(t&&t!==nTd.c&&t.parentElement===nGrTiles){const r=t.getBoundingClientRect();if(e.clientX<r.left+r.width/2)t.before(nTd.c);else t.after(nTd.c)}
+// the card under the finger decides the drop place; also called while the list scrolls by itself under a still finger
+function nTdPlace(x,y){const el=document.elementFromPoint(x,y),t=el&&el.closest&&el.closest(".ncard:not(.nadd):not(.ngghost)");
+  if(t&&t!==nTd.c&&t.parentElement===nGrTiles){const r=t.getBoundingClientRect();if(x<r.left+r.width/2)t.before(nTd.c);else t.after(nTd.c)}}
+document.addEventListener("pointermove",e=>{if(!nTd)return;nTd.g.style.left=e.clientX+"px";nTd.g.style.top=e.clientY+"px";nTd.x=e.clientX;nTd.y=e.clientY;
+  nTdPlace(e.clientX,e.clientY);
   const br=nGrBody.getBoundingClientRect();nTd.sc=e.clientY<br.top+70?-10:e.clientY>br.bottom-70?10:0;
-  if(nTd.sc&&!nTd.raf){const step=()=>{if(!nTd||!nTd.sc){if(nTd)nTd.raf=0;return}nGrBody.scrollTop+=nTd.sc;nTd.raf=requestAnimationFrame(step)};nTd.raf=requestAnimationFrame(step)}});
+  if(nTd.sc&&!nTd.raf){const step=()=>{if(!nTd||!nTd.sc){if(nTd)nTd.raf=0;return}const was=nGrBody.scrollTop;nGrBody.scrollTop+=nTd.sc;if(nGrBody.scrollTop!==was)nTdPlace(nTd.x,nTd.y);nTd.raf=requestAnimationFrame(step)};nTd.raf=requestAnimationFrame(step)}});
 function nEndDrag(){const d=nTd;nTd=null;if(!d)return;cancelAnimationFrame(d.raf);d.g.remove();d.c.classList.remove("moving");setTimeout(()=>delete d.c.dataset.skip,350);
   const order=[...nGrTiles.querySelectorAll(".ncard:not(.nadd)")].map(t=>+t.dataset.i);if(order.every((v,i)=>v===i))return;
   ek.notes=order.map(i=>d.before[i]);noteIdx=Math.max(0,ek.notes.indexOf(d.curNote));LS.set("notsayfa:"+cur.key,noteIdx);saveEk();renderTabs();nGridBuild();
@@ -3368,7 +3370,8 @@ function loadNote(){const n=curNote();nText.value=n.text||"";nText.scrollTop=0;i
 const nMeas=document.createElement("textarea");nMeas.setAttribute("aria-hidden","true");nMeas.tabIndex=-1;nMeas.className="nmeas";nMeas.readOnly=true;nPaper.append(nMeas);
 const nFits=t=>{nMeas.value=t;return nMeas.scrollHeight<=nMeas.clientHeight+1};
 const nOver=()=>nText.scrollHeight>nText.clientHeight+1;
-const nLines=t=>{nMeas.value=t;const lh=paperW/11.4;return Math.max(0,Math.round((nMeas.scrollHeight-lh*.875)/lh))};
+// a textarea never reports less than its own height: measure the text with the box squeezed to nothing
+const nLines=t=>{nMeas.value=t;nMeas.style.height="0";const sh=nMeas.scrollHeight;nMeas.style.height="";const lh=paperW/11.4;return Math.max(t.trim()?1:0,Math.round((sh-lh*.875)/lh))};
 // how much of `ins` fits between `base` and `after` (cut at a space or line end, never in the middle of a word)
 function nFitK(base,ins,after){let lo=0,hi=Math.min(ins.length,8000);while(lo<hi){const mid=(lo+hi+1)>>1;if(nFits(base+ins.slice(0,mid)+after))lo=mid;else hi=mid-1}
   let k=lo;if(k<ins.length&&k>0&&!/\s/.test(ins[k])&&!/\s/.test(ins[k-1])){let j=k;while(j>0&&!/\s/.test(ins[j-1]))j--;if(j>0)k=j}return k}   // cut at a space or a line end: only when the cut falls inside a word, step back to the word's start
