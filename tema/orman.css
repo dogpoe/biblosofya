@@ -110,3 +110,10 @@ html:has(#notes:not([hidden])) :is(#reader,#tools,.bar,.foot,#noteChip){visibili
 @media (min-width:900px){
   .notes .nbody{width:min(1120px,92vw);margin:14px auto 18px;padding:18px 22px;border-radius:22px}
 }
+/* Notlar, gece: kütüphanedeki lacivert palet */
+html.ormG:has(#notes:not([hidden])){--desk:#111C2E;--desk-2:#1B2B44;--ink:#E8EFF8;--ink-soft:#9FB1C8;--rule:#2B3E5C;--accent:#8DB8D8;--accent-ink:#0E1828;--hot:#E7C37B;--plum:#17294A;--gold:#E7C37B;--gold-2:#F3DDA8;--veil:rgba(17,28,46,.96)}
+/* telefon: ekran dar olduğu için orman daha çok seçilsin (cam daha şeffaf); masaüstünde 900px+ kuralı geçerli */
+@media (max-width:899px){
+  .notes .nbar{background:color-mix(in srgb,var(--desk) 72%,transparent)}
+  .notes .nbody{background:color-mix(in srgb,var(--desk) 62%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+}
