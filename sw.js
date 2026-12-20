@@ -14,6 +14,7 @@ const DOSYALAR = [
   "tema/orman.css",
   "tema/orman.js",
   "tema/bahar.js",
+  "tema/ruzgar.js",
   "tema/arka/gun-dik.webp",
   "tema/arka/gun-yat.webp",
   "tema/arka/gece-dik.webp",
@@ -87,5 +88,10 @@ self.addEventListener("fetch", e => {
     );
     return;
   }
-  e.respondWith(caches.match(req, { ignoreSearch: true }).then(r => r || fetch(req)));
+  // tema/ruzgar/ altındaki ağaç varlıkları istek anında iner; indikten sonra saklanır (çevrimdışı da çalışsın)
+  const ruzgarVarligi = new URL(req.url).pathname.includes("/tema/ruzgar/");
+  e.respondWith(caches.match(req, { ignoreSearch: true }).then(r => r || fetch(req).then(res => {
+    if (ruzgarVarligi && res.ok) { const kopya = res.clone(); caches.open(SURUM).then(c => c.put(req, kopya)); }
+    return res;
+  })));
 });

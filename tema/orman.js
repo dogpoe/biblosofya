@@ -3,9 +3,9 @@
 /* Kar ve yağmur burada, #kar tuvalinde çizilir. Bahar ayrı modülde (bahar.js, #bahar tuvali); burası yalnızca açıp kapatır. */
 (()=>{const h=document.documentElement,lib=document.getElementById("library"),rd=document.getElementById("reader"),nt=document.getElementById("notes");
   const TURLER=["kar","yagmur","bahar"],ADLAR={kar:"Kar",yagmur:"Yağmur",bahar:"Bahar"},ANAHTAR={kar:"karsev",yagmur:"yagsev",bahar:"baharsev"};
-  let hava="kar";try{const v=localStorage.getItem("hava");if(TURLER.includes(v))hava=v}catch(e){}
+  let rzT=0;let hava="kar";try{const v=localStorage.getItem("hava");if(TURLER.includes(v))hava=v}catch(e){}
   const arka=document.createElement("div");arka.id="arka";arka.setAttribute("aria-hidden","true");document.body.prepend(arka);
-  h.dataset.hava=hava;const gece=()=>{h.classList.toggle("ormG",/dark/.test(getComputedStyle(h).colorScheme))};
+  h.dataset.hava=hava;const gece=()=>{const g=/dark/.test(getComputedStyle(h).colorScheme);if(g!==h.classList.contains("ormG")){h.classList.toggle("ormG",g);clearTimeout(rzT);rzT=setTimeout(()=>ruzgarUygula(),60)}};
   gece();new MutationObserver(gece).observe(h,{attributes:true,attributeFilter:["data-tema","data-kenar"]});
   try{matchMedia("(prefers-color-scheme:dark)").addEventListener("change",gece)}catch(e){}
   const c=document.createElement("canvas");c.id="kar";c.setAttribute("aria-hidden","true");arka.after(c);
@@ -50,6 +50,10 @@
   new MutationObserver(basla).observe(rd,{attributes:true,attributeFilter:["hidden"]});
   new MutationObserver(basla).observe(lib,{attributes:true,attributeFilter:["hidden"]});
   if(nt)new MutationObserver(basla).observe(nt,{attributes:true,attributeFilter:["hidden"]});
+  // rüzgâr (ağaç salınımı, tema/ruzgar.js): yağmurda ayarla artar (1-4); karda yalnız en şiddetli ayarda (hafif-orta);
+  // bahar'da ayar kaç olursa olsun hep hafif; sabit resim / kapalı (ayar 0)'da yok. Kar bahar resimlerini kullanır.
+  const ruzgarGucu=()=>sev<=0?0:hava==="yagmur"?sev:hava==="kar"?(sev===4?2:0):1;
+  function ruzgarUygula(){try{const R=window.RUZGAR;if(!R)return;R.varyant({hava:hava==="yagmur"?"yagmur":"bahar",gece:h.classList.contains("ormG")});R.guc(ruzgarGucu())}catch(e){}}
   // simgeler (üst düğme seçili havayı gösterir; gece/gündüz düğmesiyle karışmasın diye güneş yok)
   const sv=ic=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+ic+'</svg>';
   const IKON={
@@ -76,10 +80,12 @@
   // seçili havanın ayarını değiştirir
   window.karDegis=n=>{sev=n;try{localStorage.setItem(ANAHTAR[hava],sev)}catch(e){}
     if(hava==="bahar"){try{if(window.baharDegis)window.baharDegis(n)}catch(e){}}else{olc();basla()}
-    dugme();isaret();return SEV[sev][0]};
+    dugme();isaret();ruzgarUygula();return SEV[sev][0]};
   // havayı değiştirir (kar / yağmur / bahar); her havanın kendi ayarı korunur
   window.havaDegis=t=>{if(!TURLER.includes(t)||t===hava)return hava;hava=t;try{localStorage.setItem("hava",hava)}catch(e){}
     h.dataset.hava=hava;SEV=SEVLER[hava];sev=sevOku(hava);calis=false;olc();baharaBildir();basla();
-    if(!pop.hidden){yaz();konum()}dugme();isaret();return hava};
+    if(!pop.hidden){yaz();konum()}dugme();isaret();ruzgarUygula();return hava};
   olc();dugme();basla();
+  // ruzgar.js ayrı bir dosya olarak sonra yüklenir: yüklendiğinde (load) kayıtlı hava ve ayara göre rüzgârı başlat
+  if(document.readyState==="complete")setTimeout(ruzgarUygula,0);else addEventListener("load",()=>ruzgarUygula());
 })();
