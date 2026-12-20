@@ -1,53 +1,69 @@
 /* ============================================================================
- * BibloSofya — Bahar Havası Arka Plan Modülü (cikti2/bahar.js)
+ * BibloSofya — Bahar Havası Arka Plan Modülü (cikti5/bahar.js)
  * ============================================================================
  * orman.js içindeki HAVA/KAR yapısına uyumlu, bağımsız Canvas 2D modülü.
  * - Gece/gündüz durumu: html.ormG sınıfı (data-tema / data-kenar / colorScheme
  *   veya doğrudan ormG sınıfı üzerinden algılanır).
- * - Yoğunluk seviyeleri: window.BAHAR_SEV || SEV (0..4, 0 = kapalı).
- * - Hareket azaltma: prefers-reduced-motion: reduce etkinse animasyon durur.
- * - Pil dostu çizim: Güneş, gece karanlık örtüsü, yıldızlar, ay, ay ışığı
- *   lekesi ve kayan yıldız kuyruğu başlangıçta küçük yardımcı tuvallere çizilir
- *   ve her karede yeniden gradyan üretmeden drawImage ile damgalanır.
+ * - Yoğunluk seviyeleri: window.BAHAR_SEV || SEV (0..4, 0 = sabit resim).
+ * - Hareket azaltma: prefers-reduced-motion: reduce etkinse animasyon durur ve
+ *   tüm ayarlarda ayar 0 ile aynı sabit sahne çizicisi kullanılır.
+ * - Pil dostu çizim: Ayar 0'da (ve hareket azaltma açıkken) animasyon döngüsü
+ *   hiç çalışmaz (requestAnimationFrame = 0); sahne yalnızca bir kez (ve boyut
+ *   veya gece/gündüz değişince bir kez daha) çizilir. Hareketli ayarlarda (1–4)
+ *   damgalar başlangıçta bir kez çizilip drawImage ile damgalanır.
  * - Ekrana hiçbir yazı, ışık huzmesi, lens parlaması veya ekstra parıltı/kıvılcım
- *   çizilmez (gecedeki tek ışık hareketi ince ve kısa kayan yıldızdır).
+ *   çizilmez (gecedeki tek ışık hareketi renkli, yumuşak kayan yıldızlardır).
  *
  * AYARLAR (0 - 4):
  * ----------------
- * 0 — Bahar kapalı:
- *     Tuval temizlenir, animasyon döngüsü çalışmaz.
+ * 0 — Sabit resim (hareketsiz, pil dostu):
+ *     Animasyon döngüsü çalışmaz (requestAnimationFrame yok); sahne tek kare
+ *     olarak çizilir.
+ *     Gündüz: Ayar 1–2'deki sıcak sarı/kâğıt görünüm (mavi yok); güneş sabit
+ *             konumda, ayar 1 parlaklığında sabit (nefes almadan); kelebek ve
+ *             kuş yok.
+ *     Gece  : Koyu bulutsuz gökyüzü, tam sayıda sabit yıldız (telefon 190,
+ *             bilgisayar 265; yanıp sönmeden), ay üst gökyüzünde doğal sabit
+ *             konumda, ay ışığı lekesi ayın altındaki ormanda sabit ve hafif
+ *             (ayar 1 düzeyi). Kayan yıldız yok.
  *
  * 1 — Çok sakin:
- *     Gündüz: Yavaşça nefes alır gibi parlayıp sönen yumuşak sulu boya güneşi
- *             ve gökyüzünde 1–2 uzak kuş silueti. Kelebek yok.
- *     Gece  : Berrak karanlık ve bulutsuz gökyüzünde soldan sağa hafif bir yay
- *             çizerek yavaşça ilerleyen ay (~63–70 sn görünür geçiş; kenardan
- *             çıkınca kısa bir görünmez aradan sonra soldan yumuşakça doğar);
- *             ayın altındaki orman bölgesini izleyen çok hafif küçük ay ışığı
- *             lekesi; farklı boy ve parlaklıkta hafifçe yanıp sönen yıldızlar;
- *             nadir geçen ince, kısa bir kayan yıldız.
+ *     Gündüz: Sıcak sarı/kâğıt gökyüzü aynen kalır (mavi yok); yavaşça nefes
+ *             alır gibi parlayıp sönen yumuşak sulu boya güneşi ve gökyüzünde
+ *             1–2 uzak kuş silueti. Kelebek yok.
+ *     Gece  : Berrak karanlık ve bulutsuz gökyüzünde tam yoğunlukta sulu boya
+ *             yıldızlar (telefon 190, bilgisayar 265); soldan sağa hafif yay
+ *             çizerek yavaşça ilerleyen ay (~63–70 sn görünür geçiş) ve ayı
+ *             izleyen hafif ay ışığı lekesi; nadir geçen kayan yıldızlar
+ *             (10–15 sn'de bir).
  *
  * 2 — Sakin:
- *     Gündüz: Güneş biraz daha parlak ve geniş; arka planda/uzakta ağır ağır
- *             uçan az sayıda derinlikli kelebek başlar; kelebeklerden daha az
- *             sayıda 2–3 kuş süzülür.
- *     Gece  : Daha fazla yıldız; ayı izleyen ay ışığı lekesi büyür ve belirginleşir;
- *             kayan yıldız biraz daha sık görünür (aynı anda en fazla 1).
+ *     Gündüz: Sıcak sarı/kâğıt gökyüzü aynen kalır (mavi yok); güneş biraz daha
+ *             parlak ve geniş; arka planda/uzakta ağır ağır uçan az sayıda
+ *             derinlikli kelebek başlar; kelebeklerden daha az sayıda 2–3 kuş.
+ *     Gece  : Aynı tam yoğunlukta sabit yıldızlar; ayı izleyen ay ışığı lekesi
+ *             büyür; daha sık kayan yıldızlar (aynı anda en fazla 2).
  *
  * 3 — Orta:
- *     Gündüz: Daha parlak nefes alan güneş; 3 derinlik katmanlı daha fazla
+ *     Gündüz: Gökyüzünün üst bölümüne hafif, açık, yumuşak bahar mavisi
+ *             (sulu boya gök mavisi; kâğıt/bulut dokusu altından seçilir,
+ *             ağaçlara inmeden ufka doğru yumuşakça söner, ~1,25 sn geçiş);
+ *             daha parlak nefes alan güneş; 3 derinlik katmanlı daha fazla
  *             kelebek; kelebeklerden az sayıda kalacak biçimde 4–5 kuş.
- *     Gece  : Zenginleşen yıldızlı gökyüzü (gökyüzü koyu kalır); daha geniş ve
- *             parlak izleyen ay ışığı lekesi; orta sıklıkta kayan yıldız
- *             (aynı anda en fazla 1–2).
+ *     Gece  : Aynı tam yoğunlukta sabit yıldızlar (gökyüzü koyu kalır); daha
+ *             geniş izleyen ay ışığı lekesi; sık ve çeşitli kayan yıldızlar
+ *             (aynı anda en fazla 3, ara sıra ikili geçiş).
  *
  * 4 — Yoğun:
- *     Gündüz: En parlak ve sıcak nefes alan güneş; zengin derinlikli kelebekler;
- *             daha fazla tekil kuş ve ara sıra küçük bir kuş sürüsü (toplam kuş
- *             sayısı kelebeklerden her zaman az kalır).
- *     Gece  : En zengin sulu boya yıldızlı gece (gökyüzü yine koyu ve bulutsuz);
- *             en geniş ve parlak izleyen ay ışığı lekesi; daha sık ama bunaltıcı
- *             olmayan kayan yıldızlar (aynı anda en fazla 1–2).
+ *     Gündüz: Aynı açık bahar sabahı mavisi daha belirgin ve geniş (kâğıt dokusu
+ *             görünür kalır; sarı sıcaklık yalnızca güneş çevresinde ve ufuk
+ *             yakınında hafifçe kalır, ağaçlar korunur); en parlak nefes alan
+ *             güneş; zengin derinlikli kelebekler; daha fazla tekil kuş ve ara
+ *             sıra küçük bir kuş sürüsü (toplam kuş sayısı kelebeklerden az).
+ *     Gece  : Aynı tam yoğunlukta sabit yıldızlar (gökyüzü koyu ve bulutsuz);
+ *             en geniş izleyen ay ışığı lekesi; çok sık ama sakin, büyük/küçük
+ *             ve yumuşak renkli kayan yıldızlar (aynı anda 3–4 tane görülebilir,
+ *             ara sıra 2–3 yıldızlık küçük bir kayan yıldız yağmuru).
  * ============================================================================ */
 (() => {
   "use strict";
@@ -75,9 +91,26 @@
   }
   const x = c.getContext("2d");
 
-  // Bahar seviyeleri: [ad, hız/parlaklık çarpanı, yoğunluk çarpanı]; 0 = kapalı
+  // Gündüz bahar gökyüzü renk harmanlama katmanı (#baharGok):
+  // #arka ile #bahar arasına yerleşir; mix-blend-mode: color ile kâğıt/bulut
+  // parlaklık dokusunu %100 koruyarak sarı kâğıt tonunu açık gök mavisine çevirir.
+  // Küçük (192x192) tek tuvaldir; yalnızca 1,25 sn geçiş sırasında güncellenir.
+  let gok = document.getElementById("baharGok");
+  if (!gok) {
+    gok = document.createElement("canvas");
+    gok.id = "baharGok";
+    gok.setAttribute("aria-hidden", "true");
+    c.before(gok);
+  }
+  gok.width = 192;
+  gok.height = 192;
+  gok.style.cssText =
+    "position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;mix-blend-mode:color;display:none;";
+  const gxCtx = gok.getContext("2d");
+
+  // Bahar seviyeleri: [ad, hız/parlaklık çarpanı, yoğunluk çarpanı]; 0 = sabit resim
   const SEV = window.BAHAR_SEV || [
-    ["Bahar kapalı", 0, 0],
+    ["Sabit resim", 0, 0],
     ["Çok sakin", 0.35, 0.35],
     ["Sakin", 0.75, 0.85],
     ["Orta", 1.15, 1.35],
@@ -117,13 +150,36 @@
   let suruSayac = 0;
   let yildizHavuz = [];
   let kayanlar = [];
+  let kayanKuyrukBekleyen = [];
   let kayanSayac = 2.5;
+  let yagmurSayac = 3.2;
 
   // Ay hareketi sabitleri (ekran geçişi: görünür ~63-70 sn, toplam geçiş 78 sn + 7 sn görünmez ara)
   const AY_GECIS = 78;
   const AY_BEKLE = 7;
   const AY_DONGU = AY_GECIS + AY_BEKLE;
-  const AY_BAS_U = 0.20; // Açılışta sol-üstte yumuşak ve dengeli başlangıç
+  const AY_BAS_U = 0.20;   // Hareketli açılışta sol-üstte yumuşak ve dengeli başlangıç
+  const AY_SABIT_U = 0.68; // Ayar 0 / sabit resim konumu: üst sağ-orta, üst çubuğun altında
+  let ayFazOfset = AY_BAS_U * AY_GECIS;
+
+  // Sabit resim <-> hareketli mod yumuşak başlangıç harmanı (0 -> 1 geçişinde ~0,85 sn)
+  const HAREKET_KARIS_SURE = 0.85;
+  const SABIT_YILDIZ_TIT = 0.80;
+  let hareketKaris = 1;
+
+  // Gündüz bahar gökyüzü mavisi yumuşak geçiş durumu (~1,25 sn)
+  // p3: Ayar 3 üst gökyüzü katmanı (0..1), p4: Ayar 4 ek bahar sabahı katmanı (0..1)
+  const MAVI_GECIS_SURE = 1.25;
+  let maviP3 = 0;
+  let maviP4 = 0;
+  let maviBas3 = 0;
+  let maviBas4 = 0;
+  let maviHedef3 = 0;
+  let maviHedef4 = 0;
+  let maviGecis = 1;
+  let gokSonP3 = -1;
+  let gokSonP4 = -1;
+  let gokSonYatay = null;
 
   // Deterministik hafif üreteç
   const makeRng = (seed) => {
@@ -149,6 +205,104 @@
     t.width = w;
     t.height = hPx;
     return t;
+  };
+
+  // 0. Gündüz bahar gökyüzü mavisi damgaları (başlangıçta bir kez üretilir, kare başına 0 gradyan)
+  // Renk seçimi: Gündüz arayüzünün sıcak turuncu-kahve tonlarına (#5A2E12, #7A3410, #F39A1F; ~25-35°)
+  // bütünleyici olan yumuşak sulu boya gök mavisi (Serülean / Cerulean Sky, ~207°):
+  // - Renk harmanlama katmanı (#baharGok, mix-blend-mode: color): #52A2E6 (82, 162, 230)
+  // - Hafif sabah açıklığı katmanı (#bahar, source-over): #96CCF2 (150, 204, 242)
+  const gokDamgaUret = (yatay) => {
+    const N = 192;
+    const renkA = tuvalYap(N, N);
+    const renkB = tuvalYap(N, N);
+    const havaA = tuvalYap(N, N);
+    const havaB = tuvalYap(N, N);
+
+    const gRA = renkA.getContext("2d");
+    const gRB = renkB.getContext("2d");
+    const gHA = havaA.getContext("2d");
+    const gHB = havaB.getContext("2d");
+
+    const idRA = gRA.createImageData(N, N);
+    const idRB = gRB.createImageData(N, N);
+    const idHA = gHA.createImageData(N, N);
+    const idHB = gHB.createImageData(N, N);
+
+    const aspect = yatay ? 1280 / 800 : 390 / 844;
+    const sunX = 0.74;
+    const sunY = yatay ? 0.17 : 0.13;
+
+    // Dikey sönme: orman/ağaç çizgisine (dikey ~%68, yatay ~%56) inmeden yumuşakça sıfırlanır
+    const yTop3 = yatay ? 0.04 : 0.08;
+    const yEnd3 = yatay ? 0.51 : 0.62;
+    const yTop4 = yatay ? 0.19 : 0.25;
+    const yEnd4 = yatay ? 0.59 : 0.70;
+    const sunR3 = yatay ? 0.24 : 0.19;
+    const sunR4 = yatay ? 0.21 : 0.17;
+
+    const rCol = 82, gCol = 162, bCol = 230;   // #52A2E6 — sulu boya gök mavisi (~207.6°)
+    const rHav = 150, gHav = 204, bHav = 242;  // #96CCF2 — açık bahar sabahı tülü (~204.8°)
+
+    for (let py = 0; py < N; py++) {
+      const ny = (py + 0.5) / N;
+      const vm3 = Math.pow(1 - smoothstep((ny - yTop3) / (yEnd3 - yTop3)), 1.15);
+      const vm4 = Math.pow(1 - smoothstep((ny - yTop4) / (yEnd4 - yTop4)), 1.18);
+      const dy = ny - sunY;
+
+      for (let px = 0; px < N; px++) {
+        const nx = (px + 0.5) / N;
+        const dx = (nx - sunX) * aspect;
+        const d2 = dx * dx + dy * dy;
+
+        // Çok hafif organik sulu boya bulut/yıkama dalgalanması (±%4,5; düz boya hissini kırar)
+        const yikama =
+          1 +
+          0.032 * Math.sin(nx * 4.8 + ny * 2.6 + 0.5) +
+          0.022 * Math.cos(nx * 8.2 - ny * 5.4 + 1.9);
+
+        // Güneş çevresinde yumuşak sıcak açıklık (sarı sıcaklık güneş etrafında korunur)
+        const gunes3 = 1 - 0.42 * Math.exp(-d2 / (sunR3 * sunR3));
+        const gunes4 = 1 - 0.36 * Math.exp(-d2 / (sunR4 * sunR4));
+
+        const m3 = clamp(vm3 * yikama * gunes3, 0, 1);
+        const m4 = clamp(vm4 * yikama * gunes4, 0, 1);
+
+        // 1) Color-blend katmanı (#baharGok): Ayar 3 (0.82) -> Ayar 4 (0.98)
+        const cA3 = m3 * 0.82;
+        const cA4 = Math.max(cA3, m4 * 0.98);
+        const cEx = cA3 >= 0.999 ? 0 : (cA4 - cA3) / (1 - cA3);
+
+        // 2) İnce bahar sabahı açıklık katmanı (#bahar): Ayar 3 (0.12) -> Ayar 4 (0.24)
+        const hA3 = m3 * 0.12;
+        const hA4 = Math.max(hA3, m4 * 0.24);
+        const hEx = hA3 >= 0.999 ? 0 : (hA4 - hA3) / (1 - hA3);
+
+        const idx = (py * N + px) * 4;
+        idRA.data[idx] = rCol; idRA.data[idx + 1] = gCol; idRA.data[idx + 2] = bCol;
+        idRA.data[idx + 3] = Math.round(cA3 * 255);
+
+        idRB.data[idx] = rCol; idRB.data[idx + 1] = gCol; idRB.data[idx + 2] = bCol;
+        idRB.data[idx + 3] = Math.round(cEx * 255);
+
+        idHA.data[idx] = rHav; idHA.data[idx + 1] = gHav; idHA.data[idx + 2] = bHav;
+        idHA.data[idx + 3] = Math.round(hA3 * 255);
+
+        idHB.data[idx] = rHav; idHB.data[idx + 1] = gHav; idHB.data[idx + 2] = bHav;
+        idHB.data[idx + 3] = Math.round(hEx * 255);
+      }
+    }
+
+    gRA.putImageData(idRA, 0, 0);
+    gRB.putImageData(idRB, 0, 0);
+    gHA.putImageData(idHA, 0, 0);
+    gHB.putImageData(idHB, 0, 0);
+    return { renkA, renkB, havaA, havaB };
+  };
+
+  const gokSprites = {
+    dikey: gokDamgaUret(false),
+    yatay: gokDamgaUret(true),
   };
 
   // 1. Gündüz güneşi dış sıcaklık halesi damgası
@@ -277,25 +431,70 @@
     return s;
   })();
 
-  // 7. İnce, kısa kayan yıldız kuyruğu damgası (sağa bakan, ucu sağda)
-  const kayanSprite = (() => {
-    const s = tuvalYap(160, 16);
+  // 7. Yumuşak sulu boya renkli kayan yıldız kuyruk ve baş damgaları (önceden çizilir)
+  // Dağılım: çoğu serin beyaz/gümüş, bir kısmı soluk mavi, bir kısmı sıcak altın/kehribar,
+  // az sayıda soluk gül/pembe ve soluk yeşil. Neon/sert değil, gece sulu boyasına uyumlu.
+  const KAYAN_RENK = [
+    { ad: "gumus", agirlik: 0.44, bas: [244, 248, 255], orta: [208, 222, 244], kuyruk: [168, 192, 226] },
+    { ad: "mavi",  agirlik: 0.22, bas: [224, 240, 255], orta: [148, 198, 248], kuyruk: [104, 158, 224] },
+    { ad: "altin", agirlik: 0.19, bas: [255, 244, 214], orta: [244, 200, 124], kuyruk: [216, 158, 86] },
+    { ad: "gul",   agirlik: 0.08, bas: [252, 232, 240], orta: [236, 174, 198], kuyruk: [204, 134, 166] },
+    { ad: "yesil", agirlik: 0.07, bas: [226, 250, 238], orta: [156, 218, 192], kuyruk: [112, 182, 156] },
+  ];
+
+  // Her renk için tek seferde yumuşak sulu boya geçişli ince kuyruk damgası (sert kenar/koni yok)
+  const kayanKuyrukSprites = KAYAN_RENK.map((rk) => {
+    const s = tuvalYap(256, 32);
     const g = s.getContext("2d");
-    const gr = g.createLinearGradient(2, 8, 154, 8);
-    gr.addColorStop(0, "rgba(182, 206, 242, 0)");
-    gr.addColorStop(0.35, "rgba(208, 226, 250, 0.26)");
-    gr.addColorStop(0.76, "rgba(236, 244, 255, 0.72)");
-    gr.addColorStop(1, "rgba(255, 253, 246, 0.98)");
-    g.fillStyle = gr;
+    const cy = 16;
+
+    // 1. Çok yumuşak dış sulu boya tülü (yatay + dikey yumuşama, yalnızca başlangıçta bir kez çizilir)
+    const disGr = g.createLinearGradient(6, cy, 248, cy);
+    disGr.addColorStop(0, "rgba(" + rk.kuyruk[0] + "," + rk.kuyruk[1] + "," + rk.kuyruk[2] + ",0)");
+    disGr.addColorStop(0.35, "rgba(" + rk.kuyruk[0] + "," + rk.kuyruk[1] + "," + rk.kuyruk[2] + ",0.15)");
+    disGr.addColorStop(0.75, "rgba(" + rk.orta[0] + "," + rk.orta[1] + "," + rk.orta[2] + ",0.34)");
+    disGr.addColorStop(1, "rgba(" + rk.bas[0] + "," + rk.bas[1] + "," + rk.bas[2] + ",0.42)");
+    g.save();
+    g.filter = "blur(3px)";
+    g.fillStyle = disGr;
     g.beginPath();
-    g.moveTo(2, 8);
-    g.quadraticCurveTo(96, 6.9, 154, 6.2);
-    g.arc(154, 8, 1.8, -Math.PI / 2, Math.PI / 2);
-    g.quadraticCurveTo(96, 9.1, 2, 8);
+    g.moveTo(6, cy);
+    g.quadraticCurveTo(154, cy - 1.8, 248, cy - 2.6);
+    g.arc(248, cy, 2.6, -Math.PI / 2, Math.PI / 2);
+    g.quadraticCurveTo(154, cy + 1.8, 6, cy);
+    g.closePath();
+    g.fill();
+    g.restore();
+
+    // 2. İnce, zarif çekirdek çizgisi
+    const icGr = g.createLinearGradient(14, cy, 249, cy);
+    icGr.addColorStop(0, "rgba(" + rk.kuyruk[0] + "," + rk.kuyruk[1] + "," + rk.kuyruk[2] + ",0)");
+    icGr.addColorStop(0.32, "rgba(" + rk.orta[0] + "," + rk.orta[1] + "," + rk.orta[2] + ",0.36)");
+    icGr.addColorStop(0.76, "rgba(" + rk.orta[0] + "," + rk.orta[1] + "," + rk.orta[2] + ",0.82)");
+    icGr.addColorStop(1, "rgba(" + rk.bas[0] + "," + rk.bas[1] + "," + rk.bas[2] + ",0.98)");
+    g.fillStyle = icGr;
+    g.beginPath();
+    g.moveTo(14, cy);
+    g.quadraticCurveTo(166, cy - 0.85, 249, cy - 1.35);
+    g.arc(249, cy, 1.35, -Math.PI / 2, Math.PI / 2);
+    g.quadraticCurveTo(166, cy + 0.85, 14, cy);
     g.closePath();
     g.fill();
     return s;
-  })();
+  });
+
+  const kayanBasSprites = KAYAN_RENK.map((rk) => {
+    const s = tuvalYap(32, 32);
+    const g = s.getContext("2d");
+    const r = g.createRadialGradient(16, 16, 0, 16, 16, 16);
+    r.addColorStop(0, "rgba(" + rk.bas[0] + "," + rk.bas[1] + "," + rk.bas[2] + ",1)");
+    r.addColorStop(0.28, "rgba(" + rk.bas[0] + "," + rk.bas[1] + "," + rk.bas[2] + ",0.78)");
+    r.addColorStop(0.62, "rgba(" + rk.orta[0] + "," + rk.orta[1] + "," + rk.orta[2] + ",0.22)");
+    r.addColorStop(1, "rgba(" + rk.kuyruk[0] + "," + rk.kuyruk[1] + "," + rk.kuyruk[2] + ",0)");
+    g.fillStyle = r;
+    g.fillRect(0, 0, 32, 32);
+    return s;
+  });
 
   // ==========================================================================
   // GÜNDÜZ NESNELERİ: Kelebekler (görünüm ve sayı aynı) ve Kuşlar (görünüm aynı)
@@ -406,20 +605,13 @@
   };
 
   // ==========================================================================
-  // GECE NESNELERİ: Hareketli Ay, Yıldız Havuzu ve Kayan Yıldızlar
+  // GECE NESNELERİ: Hareketli / Sabit Ay, Yıldız Havuzu ve Kayan Yıldızlar
   // ==========================================================================
-  const ayKonum = (t) => {
+  const ayKonumU = (u) => {
     const yatay = yatayMi();
     const minBoy = Math.min(W, H);
     const r = clamp(minBoy * 0.046, 17, 28);
     const kenarPay = r * 2.5;
-    const fazT = (t + AY_BAS_U * AY_GECIS) % AY_DONGU;
-
-    if (fazT >= AY_GECIS) {
-      return { gorunur: false, x: -kenarPay, y: H * 0.22, r, u: 0, kenarGor: 0 };
-    }
-
-    const u = fazT / AY_GECIS;
     const xBas = -kenarPay;
     const xBit = W + kenarPay;
     const ax = xBas + (xBit - xBas) * u;
@@ -430,6 +622,21 @@
     const kenarGor = smoothstep(u / 0.06) * smoothstep((1 - u) / 0.06);
 
     return { gorunur: true, x: ax, y: ay, r, u, kenarGor };
+  };
+
+  const ayKonumSabit = () => ayKonumU(AY_SABIT_U);
+
+  const ayKonum = (t) => {
+    const minBoy = Math.min(W, H);
+    const r = clamp(minBoy * 0.046, 17, 28);
+    const kenarPay = r * 2.5;
+    const fazT = (((t + ayFazOfset) % AY_DONGU) + AY_DONGU) % AY_DONGU;
+
+    if (fazT >= AY_GECIS) {
+      return { gorunur: false, x: -kenarPay, y: H * 0.22, r, u: 0, kenarGor: 0 };
+    }
+
+    return ayKonumU(fazT / AY_GECIS);
   };
 
   // Ayar arttıkça yıldızların mevcut yerleri bozulmadan eklenmesi için sabit havuz
@@ -494,44 +701,110 @@
     }
   };
 
+  // Ayar 0, 1, 2, 3 ve 4'ün HEPSİNDE sabit yıldız sayısı tam yoğunluktadır (telefon 190, bilgisayar 265)
   const yildizHedefAdet = (s) => {
     const yatay = yatayMi();
-    if (s <= 0) return 0;
-    return yatay ? [0, 64, 118, 185, 265][s] : [0, 44, 82, 130, 190][s];
+    if (s < 0) return 0;
+    return yatay ? 265 : 190;
   };
 
-  // Kayan yıldız sıklığı (ayar 1'de nadir, ayar 4'te daha sık ama bunaltıcı değil; en fazla 1-2)
+  // Kayan yıldız renk seçimi (ağırlıklı dağılım)
+  const kayanRenkSec = () => {
+    const r = Math.random();
+    let birik = 0;
+    for (let i = 0; i < KAYAN_RENK.length; i++) {
+      birik += KAYAN_RENK[i].agirlik;
+      if (r <= birik) return i;
+    }
+    return 0;
+  };
+
+  // Kayan yıldız sıklığı: ayar 1 nadir (10-15 sn), ayar 2 daha sık, ayar 3 sık,
+  // ayar 4 çok sık (aynı anda 3-4 görülebilsin + ara sıra 2-3 yıldızlık küçük yağmur)
   const kayanAralik = (s, ilkMi) => {
-    if (ilkMi) return [99, 3.3, 2.2, 1.5, 1.0][s] || 4.0;
+    if (ilkMi) return [99, 3.4, 1.7, 0.85, 0.35][s] || 4.0;
     const aralik = [
       [99, 99],
-      [10.5, 15.5], // Ayar 1: nadir
-      [5.4, 8.2],   // Ayar 2: sakin
-      [3.3, 5.2],   // Ayar 3: orta
-      [2.0, 3.4],   // Ayar 4: sık ama dingin
+      [10.2, 14.8], // Ayar 1: nadir (10-15 sn'de bir)
+      [3.6, 5.8],   // Ayar 2: sakin ama belirgin daha sık
+      [1.35, 2.35], // Ayar 3: sık
+      [0.36, 0.72], // Ayar 4: çok sık, aynı anda 3-4 yıldız görülebilir
     ][s] || [10, 15];
     return aralik[0] + Math.random() * (aralik[1] - aralik[0]);
   };
 
-  const yeniKayanYildiz = () => {
+  const yagmurAralik = (ilkMi) => (ilkMi ? 2.1 + Math.random() * 1.1 : 5.2 + Math.random() * 3.4);
+
+  const yeniKayanYildiz = (ozel) => {
     const yatay = yatayMi();
     const ay = ayKonum(zaman);
-    const yon = Math.random() < 0.55 ? 1 : -1;
-    const aci = (0.28 + Math.random() * 0.27) * (yon > 0 ? 1 : -1); // ~16..31 derece aşağı
-    const aciRad = yon > 0 ? aci : Math.PI + aci;
+    const yon = ozel && ozel.yon !== undefined ? ozel.yon : Math.random() < 0.5 ? 1 : -1;
+
+    // Boy sınıfı: küçük (~48%), orta (~34%), büyük (~18%, uzun zarif kuyruklu olabilir)
+    const boyR = Math.random();
+    const boyTip =
+      ozel && ozel.boyTip !== undefined
+        ? ozel.boyTip
+        : boyR < 0.48
+        ? 0
+        : boyR < 0.82
+        ? 1
+        : 2;
+
+    // Farklı eğimler (~11..37 derece aşağı)
+    const egim =
+      ozel && ozel.egim !== undefined
+        ? clamp(ozel.egim + (Math.random() - 0.5) * 0.11, 0.18, 0.68)
+        : 0.20 + Math.random() * 0.45;
+    const aciRad = yon > 0 ? egim : Math.PI - egim;
 
     let sx = 0;
     let sy = 0;
-    for (let deneme = 0; deneme < 8; deneme++) {
-      sx = yon > 0 ? W * (0.08 + Math.random() * 0.58) : W * (0.34 + Math.random() * 0.58);
-      sy = H * (0.07 + Math.random() * (yatay ? 0.25 : 0.30));
-      if (!ay.gorunur || Math.hypot(sx - ay.x, sy - ay.y) > ay.r * 3.0) break;
+    if (ozel && ozel.sx !== undefined && ozel.sy !== undefined) {
+      sx = clamp(ozel.sx, W * 0.05, W * 0.95);
+      sy = clamp(ozel.sy, H * 0.05, H * (yatay ? 0.36 : 0.39));
+    } else {
+      for (let deneme = 0; deneme < 8; deneme++) {
+        sx = yon > 0 ? W * (0.06 + Math.random() * 0.62) : W * (0.32 + Math.random() * 0.62);
+        sy = H * (0.055 + Math.random() * (yatay ? 0.27 : 0.31));
+        if (!ay.gorunur || Math.hypot(sx - ay.x, sy - ay.y) > ay.r * 2.8) break;
+      }
     }
 
-    const mesafe = W * (yatay ? 0.16 + Math.random() * 0.12 : 0.22 + Math.random() * 0.16);
-    const sure = 0.82 + Math.random() * 0.36;
-    const kuyruk = yatay ? 74 + Math.random() * 54 : 50 + Math.random() * 34;
-    const kalinlik = 1.25 + Math.random() * 0.65;
+    let mesafe;
+    let sure;
+    let kuyruk;
+    let kalinlik;
+    let parlaklik;
+    let uzunKuyruk = false;
+
+    if (boyTip === 0) {
+      // Küçük, ince ve narin kayan yıldız
+      mesafe = W * (yatay ? 0.12 + Math.random() * 0.09 : 0.16 + Math.random() * 0.12);
+      sure = 0.72 + Math.random() * 0.42;
+      kuyruk = yatay ? 48 + Math.random() * 38 : 34 + Math.random() * 26;
+      kalinlik = 0.85 + Math.random() * 0.40;
+      parlaklik = 0.52 + Math.random() * 0.20;
+    } else if (boyTip === 1) {
+      // Orta boy dengeli kayan yıldız
+      mesafe = W * (yatay ? 0.18 + Math.random() * 0.11 : 0.23 + Math.random() * 0.14);
+      sure = 1.02 + Math.random() * 0.46;
+      kuyruk = yatay ? 88 + Math.random() * 58 : 58 + Math.random() * 38;
+      kalinlik = 1.28 + Math.random() * 0.52;
+      parlaklik = 0.66 + Math.random() * 0.18;
+    } else {
+      // Büyük kayan yıldız; çoğunlukla uzun ve zarif bir kuyruk bırakır
+      uzunKuyruk = Math.random() < 0.72;
+      mesafe = W * (yatay ? 0.25 + Math.random() * 0.14 : 0.32 + Math.random() * 0.18);
+      sure = uzunKuyruk ? 1.48 + Math.random() * 0.54 : 1.22 + Math.random() * 0.42;
+      kuyruk = uzunKuyruk
+        ? yatay ? 185 + Math.random() * 95 : 120 + Math.random() * 68
+        : yatay ? 128 + Math.random() * 48 : 86 + Math.random() * 34;
+      kalinlik = 1.55 + Math.random() * 0.55;
+      parlaklik = 0.78 + Math.random() * 0.16;
+    }
+
+    const renkIdx = ozel && ozel.renkIdx !== undefined ? ozel.renkIdx : kayanRenkSec();
 
     return {
       x0: sx,
@@ -543,20 +816,45 @@
       sure,
       kuyruk,
       kalinlik,
-      parlaklik: 0.78 + Math.random() * 0.20,
+      parlaklik,
+      renkIdx,
+      uzunKuyruk,
     };
+  };
+
+  // Ayar 4'te (ve nadiren ayar 3'te ikili) 2-3 yıldızlık sakin küçük yağmur kuyruğa alır
+  const kucukYagmurPlanla = (adet) => {
+    const yatay = yatayMi();
+    const yon = Math.random() < 0.5 ? 1 : -1;
+    const temelEgim = 0.24 + Math.random() * 0.34;
+    const merkezX = yon > 0 ? W * (0.14 + Math.random() * 0.44) : W * (0.42 + Math.random() * 0.44);
+    const merkezY = H * (0.08 + Math.random() * (yatay ? 0.20 : 0.24));
+
+    for (let i = 0; i < adet; i++) {
+      const gecikme = i === 0 ? 0 : i * (0.17 + Math.random() * 0.15);
+      const boyTip = i === 0 ? (Math.random() < 0.55 ? 2 : 1) : Math.random() < 0.55 ? 0 : 1;
+      const sx = merkezX + (Math.random() - 0.5) * W * (yatay ? 0.24 : 0.32);
+      const sy = merkezY + (Math.random() - 0.5) * H * 0.13;
+      kayanKuyrukBekleyen.push({
+        bekle: gecikme,
+        ozel: { yon, egim: temelEgim, sx, sy, boyTip },
+      });
+    }
   };
 
   // ==========================================================================
   // SAHNE KURULUMU
   // ==========================================================================
+  const sabitMi = () => sev === 0 || azalt;
+
   const sahneKur = (tamYenile) => {
     const yatay = yatayMi();
+    const sabit = sabitMi();
     const rng = makeRng(sev * 7919 + (yatay ? 313 : 107));
 
-    // --- Gündüz: Kelebekler (eskisiyle birebir aynı sayılar) ---
+    // --- Gündüz: Kelebekler (sabit modda ve ayar 0-1'de yok; ayar 2-4 aynı) ---
     kelebekler = [];
-    if (sev >= 2) {
+    if (!sabit && sev >= 2) {
       const adetler =
         sev === 2
           ? yatay ? [5, 3, 0] : [4, 2, 0]
@@ -570,10 +868,10 @@
       }
     }
 
-    // --- Gündüz: Kuşlar (ayar 1'den başlar; kelebeklerden her zaman az) ---
+    // --- Gündüz: Kuşlar (sabit modda ve ayar 0'da yok; ayar 1-4 aynı) ---
     kuslar = [];
     suruSayac = 9.5;
-    if (sev >= 1) {
+    if (!sabit && sev >= 1) {
       // Telefon: 2 -> 3 -> 4 -> 5 (+5'li sürü); Bilgisayar: 2 -> 3 -> 5 -> 6 (+6'lı sürü)
       const tekil =
         sev === 1
@@ -606,12 +904,16 @@
       yildizHavuzuKur();
     }
 
-    // Kayan yıldız zamanlayıcısını ayara uyarla (uçanları kesme)
-    if (sev <= 0 || tamYenile) {
+    // Kayan yıldız zamanlayıcısını ayara uyarla (sabit modda tamamen temizle)
+    if (sabit || tamYenile) {
       kayanlar = [];
+      kayanKuyrukBekleyen = [];
       kayanSayac = kayanAralik(sev, true);
+      yagmurSayac = yagmurAralik(true);
     } else {
-      kayanSayac = Math.min(kayanSayac, kayanAralik(sev, true));
+      kayanKuyrukBekleyen = [];
+      kayanSayac = kayanAralik(sev, true);
+      if (sev === 4) yagmurSayac = yagmurAralik(true);
     }
   };
 
@@ -619,18 +921,107 @@
   // ÇİZİM FONKSİYONLARI
   // ==========================================================================
 
-  // Gündüz: Yavaş nefes alan yumuşak sulu boya güneşi (önceden çizilmiş damgalarla)
-  const cizGunes = (t) => {
+  // Gündüz bahar gökyüzü mavisi geçiş hedefini ayarla (anlik=true ise hemen oturur)
+  const maviHedefle = (s, anlik) => {
+    const h3 = s >= 3 ? 1 : 0;
+    const h4 = s >= 4 ? 1 : 0;
+    if (anlik || azalt || s <= 0) {
+      maviP3 = maviBas3 = maviHedef3 = h3;
+      maviP4 = maviBas4 = maviHedef4 = h4;
+      maviGecis = 1;
+      return;
+    }
+    if (h3 === maviHedef3 && h4 === maviHedef4) return;
+    maviBas3 = maviP3;
+    maviBas4 = maviP4;
+    maviHedef3 = h3;
+    maviHedef4 = h4;
+    maviGecis = 0;
+  };
+
+  const gokKonumEsitle = () => {
+    const cs = getComputedStyle(c);
+    gok.style.position = cs.position === "absolute" ? "absolute" : "fixed";
+    gok.style.zIndex = cs.zIndex && cs.zIndex !== "auto" ? cs.zIndex : "";
+  };
+
+  // #baharGok (mix-blend-mode: color) katmanını görünürlük ve geçişe göre güncelle
+  // Yalnızca geçiş sırasında veya yön değişince damgalar; sabit durumda 0 çizim yapar.
+  const gokKatmanGuncelle = (zorla) => {
+    const aktifGok =
+      etkin &&
+      sev > 0 &&
+      !geceMi() &&
+      ekranda() &&
+      (maviP3 > 0.001 || maviP4 > 0.001);
+
+    if (!aktifGok) {
+      if (gok.style.display !== "none") {
+        gok.style.display = "none";
+      }
+      return;
+    }
+
+    if (gok.style.display !== "block") {
+      gok.style.display = "block";
+    }
+
+    const yatay = yatayMi();
+    if (
+      !zorla &&
+      yatay === gokSonYatay &&
+      Math.abs(maviP3 - gokSonP3) < 0.0015 &&
+      Math.abs(maviP4 - gokSonP4) < 0.0015
+    ) {
+      return;
+    }
+
+    const sp = yatay ? gokSprites.yatay : gokSprites.dikey;
+    gxCtx.clearRect(0, 0, gok.width, gok.height);
+    if (maviP3 > 0.001) {
+      gxCtx.globalAlpha = clamp(maviP3, 0, 1);
+      gxCtx.drawImage(sp.renkA, 0, 0);
+    }
+    if (maviP4 > 0.001) {
+      gxCtx.globalAlpha = clamp(maviP4, 0, 1);
+      gxCtx.drawImage(sp.renkB, 0, 0);
+    }
+    gxCtx.globalAlpha = 1;
+    gokSonP3 = maviP3;
+    gokSonP4 = maviP4;
+    gokSonYatay = yatay;
+  };
+
+  // #bahar üstüne ince bahar sabahı açıklık tülünü damgalar (kare başına 0 gradyan)
+  const cizGokMavisi = () => {
+    gokKatmanGuncelle(false);
+    if (maviP3 <= 0.001 && maviP4 <= 0.001) return;
+    const sp = yatayMi() ? gokSprites.yatay : gokSprites.dikey;
+    x.save();
+    if (maviP3 > 0.001) {
+      x.globalAlpha = clamp(maviP3, 0, 1);
+      x.drawImage(sp.havaA, 0, 0, W, H);
+    }
+    if (maviP4 > 0.001) {
+      x.globalAlpha = clamp(maviP4, 0, 1);
+      x.drawImage(sp.havaB, 0, 0, W, H);
+    }
+    x.restore();
+  };
+
+  // Gündüz: Yavaş nefes alan (veya sabit modda nefes almadan sabit) yumuşak sulu boya güneşi
+  const cizGunes = (t, sabit, gSev, hk) => {
     const yatay = yatayMi();
     const minBoy = Math.min(W, H);
     const gx = W * 0.74;
     const gy = yatay ? H * 0.17 : H * 0.13;
-    const nefes = 0.5 + 0.5 * Math.sin(t * 0.84 - 0.5);
+    const canliNefes = 0.5 + 0.5 * Math.sin(t * 0.84 - 0.5);
+    const nefes = sabit ? 0.5 : 0.5 + (canliNefes - 0.5) * hk;
 
-    const cekirdekOlcek = [0, 0.056, 0.068, 0.080, 0.094][sev];
-    const haleOlcek = [0, 0.19, 0.24, 0.30, 0.36][sev];
-    const cekirdekOp = [0, 0.32, 0.46, 0.62, 0.76][sev] + nefes * [0, 0.10, 0.12, 0.14, 0.15][sev];
-    const haleOp = [0, 0.15, 0.23, 0.31, 0.40][sev] + nefes * [0, 0.06, 0.08, 0.09, 0.10][sev];
+    const cekirdekOlcek = [0, 0.056, 0.068, 0.080, 0.094][gSev];
+    const haleOlcek = [0, 0.19, 0.24, 0.30, 0.36][gSev];
+    const cekirdekOp = [0, 0.32, 0.46, 0.62, 0.76][gSev] + nefes * [0, 0.10, 0.12, 0.14, 0.15][gSev];
+    const haleOp = [0, 0.15, 0.23, 0.31, 0.40][gSev] + nefes * [0, 0.06, 0.08, 0.09, 0.10][gSev];
 
     const rCek = minBoy * cekirdekOlcek * (1 + nefes * 0.07) * 1.35;
     const rHal = minBoy * haleOlcek * (1 + nefes * 0.09);
@@ -652,8 +1043,8 @@
     x.restore();
   };
 
-  // Gündüz: Sulu boya kelebek çizimi (değiştirilmedi)
-  const cizKelebek = (b, ol) => {
+  // Gündüz: Sulu boya kelebek çizimi (değiştirilmedi; 0->1 başlangıcında yumuşak belirme destekli)
+  const cizKelebek = (b, ol, opCarpan) => {
     const s = 9.8 * b.olcek * ol;
     const faz = b.kanatFaz;
     const acik = 0.20 + 0.80 * Math.pow(0.5 + 0.5 * Math.sin(faz), 0.85);
@@ -663,7 +1054,7 @@
     x.translate(b.x, b.y);
     x.scale(b.yon, 1);
     x.rotate(-0.14 + yukari * 0.07);
-    x.globalAlpha = b.op;
+    x.globalAlpha = b.op * opCarpan;
 
     const kanatCiz = (uzakMi, olcekY, egim, anaRenk, icRenk) => {
       x.save();
@@ -710,8 +1101,8 @@
     x.restore();
   };
 
-  // Gündüz: Zarif iki eklemli sulu boya kuş silueti (değiştirilmedi)
-  const cizKus = (k, ol) => {
+  // Gündüz: Zarif iki eklemli sulu boya kuş silueti (değiştirilmedi; 0->1 başlangıcında yumuşak belirme destekli)
+  const cizKus = (k, ol, opCarpan) => {
     const s = k.boy * ol;
     const donguKonum = (k.suzFaz % k.suzDongu) / k.suzDongu;
     let cirpis = 1;
@@ -727,7 +1118,7 @@
     x.save();
     x.translate(k.x, k.y + icY * s * 0.07);
     x.scale(k.yon, 1);
-    x.globalAlpha = k.op;
+    x.globalAlpha = k.op * opCarpan;
 
     const renk = k.kat === 0 ? "#766251" : k.kat === 1 ? "#634F3F" : "#513E30";
     x.fillStyle = renk;
@@ -770,11 +1161,11 @@
     x.drawImage(geceOrtuSprite, 0, 0, W, H);
   };
 
-  // Gece: Sulu boya yıldızları (ayar 1'den itibaren artarak, önceden çizilmiş damgalarla)
-  const cizYildizlar = (t, ay) => {
+  // Gece: Sulu boya yıldızları (ayar 0..4 hepsinde tam yoğunlukta; sabit modda yanıp sönmez)
+  const cizYildizlar = (t, ay, sabit, hk) => {
     const adet = Math.min(yildizHavuz.length, yildizHedefAdet(sev));
     if (adet <= 0) return;
-    const sevPar = [0, 0.88, 0.94, 0.98, 1.04][sev];
+    const sevPar = 1.04;
     const ayKacis = ay.gorunur ? ay.r * 1.75 : 0;
 
     x.save();
@@ -788,10 +1179,14 @@
           ayGizle = smoothstep((d - ay.r * 1.12) / (ayKacis - ay.r * 1.12));
         }
       }
-      const tit =
-        0.58 +
-        0.32 * Math.sin(t * s.hiz + s.faz) +
-        0.10 * Math.sin(t * s.hiz2 + s.faz2);
+      let tit = SABIT_YILDIZ_TIT;
+      if (!sabit) {
+        const canliTit =
+          0.58 +
+          0.32 * Math.sin(t * s.hiz + s.faz) +
+          0.10 * Math.sin(t * s.hiz2 + s.faz2);
+        tit = hk < 1 ? SABIT_YILDIZ_TIT + (canliTit - SABIT_YILDIZ_TIT) * hk : canliTit;
+      }
       const a = clamp(s.bazOp * tit * sevPar * ayGizle, 0.05, 0.96);
       const R = s.r * (0.94 + tit * 0.10);
       x.globalAlpha = a;
@@ -800,43 +1195,53 @@
     x.restore();
   };
 
-  // Gece: İnce, kısa kayan yıldızlar
+  // Gece: Çeşitli boy, hız, eğim ve yumuşak sulu boya renklerinde kayan yıldızlar (damgalı)
   const cizKayanlar = () => {
     if (!kayanlar.length) return;
     x.save();
     for (let i = 0; i < kayanlar.length; i++) {
       const m = kayanlar[i];
       const u = clamp(m.yas / m.sure, 0, 1);
-      const zarf = Math.pow(Math.sin(u * Math.PI), 0.72);
+      const zarf = Math.pow(Math.sin(u * Math.PI), 0.76);
       if (zarf <= 0.01) continue;
 
       const hx = m.x0 + m.vx * m.yas;
       const hy = m.y0 + m.vy * m.yas;
-      // Girişte kuyruk uzar, sönerken başa doğru zarifçe kısalır
-      const kuyrukOran = u < 0.25 ? 0.35 + 0.65 * (u / 0.25) : u > 0.68 ? 1 - 0.65 * ((u - 0.68) / 0.32) : 1;
+      // Girişte kuyruk zarifçe uzar; büyük uzun kuyruklular sönüşte izini biraz daha uzun korur
+      const sonEsik = m.uzunKuyruk ? 0.74 : 0.66;
+      const kuyrukOran =
+        u < 0.24
+          ? 0.28 + 0.72 * (u / 0.24)
+          : u > sonEsik
+          ? 1 - 0.58 * ((u - sonEsik) / (1 - sonEsik))
+          : 1;
       const len = m.kuyruk * kuyrukOran;
       const thick = m.kalinlik;
+      const kuyrukSprite = kayanKuyrukSprites[m.renkIdx];
+      const basSprite = kayanBasSprites[m.renkIdx];
 
       x.save();
       x.translate(hx, hy);
       x.rotate(m.aci);
       x.globalAlpha = zarf * m.parlaklik;
-      x.drawImage(kayanSprite, -len, -thick * 4, len + thick * 1.2, thick * 8);
-      const hr = thick * 2.2;
-      x.drawImage(yildizSprites[0], -hr, -hr, hr * 2, hr * 2);
+      const yuk = thick * (m.uzunKuyruk ? 4.8 : 4.2);
+      x.drawImage(kuyrukSprite, -len, -yuk, len + thick * 1.4, yuk * 2);
+      const hr = thick * (m.uzunKuyruk ? 2.4 : 2.0);
+      x.drawImage(basSprite, -hr, -hr, hr * 2, hr * 2);
       x.restore();
     }
     x.restore();
   };
 
-  // Gece: Soldan sağa hafif yay çizerek ilerleyen yumuşak sulu boya ayı (damgalı)
-  const cizAy = (t, ay) => {
+  // Gece: Hareketli (ayar 1..4) veya sabit (ayar 0 / azalt) yumuşak sulu boya ayı (damgalı)
+  const cizAy = (t, ay, sabit, gSev, hk) => {
     if (!ay.gorunur || ay.kenarGor <= 0.005) return;
     const r = ay.r;
-    const nefes = 0.5 + 0.5 * Math.sin(t * 0.55);
-    const haleOp = ([0, 0.11, 0.14, 0.17, 0.20][sev] + nefes * 0.02) * ay.kenarGor;
+    const canliNefes = 0.5 + 0.5 * Math.sin(t * 0.55);
+    const nefes = sabit ? 0.5 : 0.5 + (canliNefes - 0.5) * hk;
+    const haleOp = ([0, 0.11, 0.14, 0.17, 0.20][gSev] + nefes * 0.02) * ay.kenarGor;
     const haleR = r * 2.15;
-    const ayPar = [0, 0.86, 0.90, 0.94, 0.98][sev] * ay.kenarGor;
+    const ayPar = [0, 0.86, 0.90, 0.94, 0.98][gSev] * ay.kenarGor;
 
     x.save();
     x.globalAlpha = haleOp;
@@ -848,15 +1253,16 @@
     x.restore();
   };
 
-  // Gece: Ayı izleyerek ormanın ayın altındaki bölgesinde yavaşça kayan ay ışığı lekesi
-  const cizAyLekesi = (t, ay) => {
-    if (!ay.gorunur || ay.kenarGor <= 0.005 || sev <= 0) return;
+  // Gece: Ayın altındaki ormanda yumuşak ay ışığı lekesi (ayar 0'da sabit ve ayar 1 düzeyinde)
+  const cizAyLekesi = (t, ay, sabit, gSev, hk) => {
+    if (!ay.gorunur || ay.kenarGor <= 0.005) return;
     const yatay = yatayMi();
-    const olcek = [0, 0.72, 1.0, 1.32, 1.64][sev];
-    const parlaklik = [0, 0.12, 0.22, 0.33, 0.43][sev];
+    const olcek = [0, 0.72, 1.0, 1.32, 1.64][gSev];
+    const parlaklik = [0, 0.12, 0.22, 0.33, 0.43][gSev];
     const rx = (yatay ? W * 0.078 : W * 0.128) * olcek;
     const ry = (yatay ? H * 0.088 : H * 0.060) * olcek;
-    const nefes = 0.96 + 0.04 * Math.sin(t * 0.62 + 0.8);
+    const canliNefes = 0.96 + 0.04 * Math.sin(t * 0.62 + 0.8);
+    const nefes = sabit ? 0.96 : 0.96 + (canliNefes - 0.96) * hk;
     const a = parlaklik * nefes * ay.kenarGor;
 
     // Işık lekesi ormanın o an ayın altındaki bölgesine düşer ve onunla birlikte kayar
@@ -890,6 +1296,13 @@
   // GÜNCELLEME VE ANA ÇİZİM DÖNGÜSÜ
   // ==========================================================================
   const guncelleGunduz = (dt) => {
+    if (maviGecis < 1) {
+      maviGecis = Math.min(1, maviGecis + dt / MAVI_GECIS_SURE);
+      const e = smoothstep(maviGecis);
+      maviP3 = maviBas3 + (maviHedef3 - maviBas3) * e;
+      maviP4 = maviBas4 + (maviHedef4 - maviBas4) * e;
+    }
+
     const hizCarpan = 0.85 + sev * 0.08;
 
     for (let i = 0; i < kelebekler.length; i++) {
@@ -947,11 +1360,38 @@
       }
     }
 
-    const maxAyniAnda = sev >= 3 ? 2 : 1;
+    const maxAyniAnda = [0, 1, 2, 3, 5][sev] || 1;
+
+    // Planlanmış küçük yağmur yıldızlarını sırasıyla bırak
+    for (let i = kayanKuyrukBekleyen.length - 1; i >= 0; i--) {
+      kayanKuyrukBekleyen[i].bekle -= dt;
+      if (kayanKuyrukBekleyen[i].bekle <= 0) {
+        if (kayanlar.length < maxAyniAnda) {
+          kayanlar.push(yeniKayanYildiz(kayanKuyrukBekleyen[i].ozel));
+        }
+        kayanKuyrukBekleyen.splice(i, 1);
+      }
+    }
+
+    // Ayar 4'te ara sıra 2-3 yıldızlık küçük kayan yıldız yağmuru
+    if (sev === 4) {
+      yagmurSayac -= dt;
+      if (yagmurSayac <= 0) {
+        if (kayanKuyrukBekleyen.length === 0) {
+          kucukYagmurPlanla(Math.random() < 0.5 ? 2 : 3);
+        }
+        yagmurSayac = yagmurAralik(false);
+      }
+    }
+
     kayanSayac -= dt;
     if (kayanSayac <= 0) {
       if (kayanlar.length < maxAyniAnda) {
         kayanlar.push(yeniKayanYildiz());
+        // Ayar 3'te ara sıra yumuşak bir eşlikçi yıldız
+        if (sev === 3 && Math.random() < 0.22 && kayanKuyrukBekleyen.length === 0) {
+          kayanKuyrukBekleyen.push({ bekle: 0.22 + Math.random() * 0.25 });
+        }
       }
       kayanSayac = kayanAralik(sev, false);
     }
@@ -959,39 +1399,53 @@
 
   const ciz = (dt) => {
     x.clearRect(0, 0, W, H);
-    if (sev <= 0) return;
+    if (!etkin) {
+      gokKatmanGuncelle(false);
+      return;
+    }
 
+    const sabit = sabitMi();
+    const gSev = sev === 0 ? 1 : sev;
     const g = geceMi();
     if (g !== sonGece) {
       sonGece = g;
+      if (!g) maviHedefle(sev, true);
       sahneKur(false);
     }
 
-    if (dt > 0) {
+    if (!sabit && dt > 0) {
       zaman += dt;
+      if (hareketKaris < 1) {
+        hareketKaris = Math.min(1, hareketKaris + dt / HAREKET_KARIS_SURE);
+      }
       if (!g) guncelleGunduz(dt);
       else guncelleGece(dt);
     }
 
+    const hk = sabit ? 0 : smoothstep(hareketKaris);
     const ol = Math.sqrt(Math.max(W, H) / 900);
 
     if (!g) {
-      cizGunes(zaman);
-      for (let kat = 0; kat < 3; kat++) {
-        for (let i = 0; i < kuslar.length; i++) {
-          if (kuslar[i].kat === kat) cizKus(kuslar[i], ol);
-        }
-        for (let i = 0; i < kelebekler.length; i++) {
-          if (kelebekler[i].kat === kat) cizKelebek(kelebekler[i], ol);
+      cizGokMavisi();
+      cizGunes(zaman, sabit, gSev, hk);
+      if (!sabit && hk > 0.001) {
+        for (let kat = 0; kat < 3; kat++) {
+          for (let i = 0; i < kuslar.length; i++) {
+            if (kuslar[i].kat === kat) cizKus(kuslar[i], ol, hk);
+          }
+          for (let i = 0; i < kelebekler.length; i++) {
+            if (kelebekler[i].kat === kat) cizKelebek(kelebekler[i], ol, hk);
+          }
         }
       }
     } else {
-      const ay = ayKonum(zaman);
+      gokKatmanGuncelle(false);
+      const ay = sabit ? ayKonumSabit() : ayKonum(zaman);
       cizGeceKaranlik();
-      cizYildizlar(zaman, ay);
-      cizKayanlar();
-      cizAy(zaman, ay);
-      cizAyLekesi(zaman, ay);
+      cizYildizlar(zaman, ay, sabit, hk);
+      if (!sabit) cizKayanlar();
+      cizAy(zaman, ay, sabit, gSev, hk);
+      cizAyLekesi(zaman, ay, sabit, gSev, hk);
     }
   };
 
@@ -1003,6 +1457,8 @@
     c.width = Math.round(W * D);
     c.height = Math.round(H * D);
     x.setTransform(D, 0, 0, D, 0, 0);
+    gokKonumEsitle();
+    gokSonYatay = null;
     sahneKur(true);
     ciz(0);
   };
@@ -1011,7 +1467,8 @@
   let etkin = false;
   try { etkin = localStorage.getItem("hava") === "bahar"; } catch (e) {}
   const nt = document.getElementById("notes");
-  const gorunur = () => etkin && sev > 0 && !document.hidden && (((!lib || !lib.hidden) && (!rd || rd.hidden)) || (nt && !nt.hidden));
+  const ekranda = () => ((!lib || !lib.hidden) && (!rd || rd.hidden)) || (nt && !nt.hidden);
+  const gorunur = () => etkin && sev > 0 && !azalt && !document.hidden && ekranda();
 
   const dur = () => {
     calis = false;
@@ -1019,10 +1476,11 @@
       cancelAnimationFrame(rafId);
       rafId = 0;
     }
+    gokKatmanGuncelle(false);
   };
 
   const kare = (t) => {
-    if (azalt || !gorunur()) {
+    if (!gorunur()) {
       dur();
       return;
     }
@@ -1033,10 +1491,22 @@
   };
 
   const basla = () => {
-    if (azalt || calis || !gorunur()) return;
+    gokKatmanGuncelle(false);
+    if (calis || !gorunur()) return;
     calis = true;
     son = performance.now();
     rafId = requestAnimationFrame(kare);
+  };
+
+  const ekranDegisti = () => {
+    if (gorunur()) {
+      basla();
+    } else {
+      dur();
+      if (!document.hidden && etkin && ekranda() && sabitMi()) {
+        ciz(0);
+      }
+    }
   };
 
   addEventListener("resize", () => { if (etkin) olc(); });
@@ -1049,9 +1519,12 @@
     }
     if (geceMi() !== sonGece) {
       sonGece = geceMi();
+      if (!sonGece) maviHedefle(sev, true);
       if (etkin) {
         sahneKur(false);
         ciz(0);
+      } else {
+        gokKatmanGuncelle(false);
       }
     }
   }).observe(h, { attributes: true, attributeFilter: ["class", "data-tema", "data-kenar"] });
@@ -1066,28 +1539,61 @@
     mqAzalt.addEventListener("change", (e) => {
       azalt = e.matches;
       if (azalt) {
+        hareketKaris = 0;
+        maviHedefle(sev, true);
         dur();
-        ciz(0);
+        sahneKur(false);
+        if (etkin) ciz(0);
       } else {
-        basla();
+        if (sev > 0) {
+          ayFazOfset = AY_SABIT_U * AY_GECIS - zaman;
+          hareketKaris = 0;
+          sahneKur(false);
+          if (etkin) {
+            ciz(0);
+            basla();
+          }
+        }
       }
     });
   } catch (e) {}
 
-  if (rd) new MutationObserver(() => (gorunur() ? basla() : dur())).observe(rd, { attributes: true, attributeFilter: ["hidden"] });
-  if (lib) new MutationObserver(() => (gorunur() ? basla() : dur())).observe(lib, { attributes: true, attributeFilter: ["hidden"] });
-  if (nt) new MutationObserver(() => (gorunur() ? basla() : dur())).observe(nt, { attributes: true, attributeFilter: ["hidden"] });
+  if (rd) new MutationObserver(ekranDegisti).observe(rd, { attributes: true, attributeFilter: ["hidden"] });
+  if (lib) new MutationObserver(ekranDegisti).observe(lib, { attributes: true, attributeFilter: ["hidden"] });
+  if (nt) new MutationObserver(ekranDegisti).observe(nt, { attributes: true, attributeFilter: ["hidden"] });
 
   window.baharDegis = (n) => {
+    const oncekiSev = sev;
     const yeniSev = clamp(parseInt(n, 10) || 0, 0, SEV.length - 1);
     sev = yeniSev;
     try {
       localStorage.setItem("baharsev", String(sev));
     } catch (e) {}
-    sahneKur(false);
-    ciz(0);
-    if (sev > 0) basla();
-    else dur();
+
+    if (sev === 0) {
+      dur();
+      hareketKaris = 0;
+      maviHedefle(0, true);
+      sahneKur(false);
+      if (etkin) ciz(0);
+      else gokKatmanGuncelle(false);
+    } else {
+      if (oncekiSev === 0 && !azalt) {
+        ayFazOfset = AY_SABIT_U * AY_GECIS - zaman;
+        hareketKaris = 0;
+      } else if (azalt) {
+        hareketKaris = 0;
+      }
+      maviHedefle(sev, false);
+      sahneKur(false);
+      if (etkin) {
+        ciz(0);
+        basla();
+      } else {
+        gokKatmanGuncelle(false);
+      }
+    }
+
     const b = document.getElementById("btnBahar");
     if (b) {
       b.dataset.sev = String(sev);
@@ -1101,7 +1607,20 @@
     ayarla: window.baharDegis,
     seviye: () => sev,
     gece: (aktif) => {
-      if (typeof aktif === "boolean") h.classList.toggle("ormG", aktif);
+      if (typeof aktif === "boolean") {
+        h.classList.toggle("ormG", aktif);
+        const g = geceMi();
+        if (g !== sonGece) {
+          sonGece = g;
+          if (!g) maviHedefle(sev, true);
+          if (etkin) {
+            sahneKur(false);
+            ciz(0);
+          } else {
+            gokKatmanGuncelle(false);
+          }
+        }
+      }
       return geceMi();
     },
     etkin: (aktif, n) => {
@@ -1109,11 +1628,24 @@
       if (!etkin) {
         dur();
         x.clearRect(0, 0, c.width, c.height);
+        gxCtx.clearRect(0, 0, gok.width, gok.height);
+        gok.style.display = "none";
+        gokSonP3 = -1;
+        gokSonP4 = -1;
         return;
       }
-      if (typeof n === "number") sev = clamp(n, 0, SEV.length - 1);
+      const hedefSev = typeof n === "number" ? clamp(n, 0, SEV.length - 1) : sev;
+      sev = hedefSev;
+      hareketKaris = sev > 0 && !azalt ? 1 : 0;
+      maviHedefle(sev, true);
       olc();
-      window.baharDegis(sev);
+      if (sev > 0) basla();
+      else dur();
+      const b = document.getElementById("btnBahar");
+      if (b) {
+        b.dataset.sev = String(sev);
+        b.title = b.ariaLabel = "Bahar: " + SEV[sev][0];
+      }
     },
     yenile: olc,
     basla,
@@ -1121,7 +1653,15 @@
   };
 
   if (etkin) {
+    hareketKaris = sev > 0 && !azalt ? 1 : 0;
+    maviHedefle(sev, true);
     olc();
-    window.baharDegis(sev);
+    if (sev > 0) basla();
+    else dur();
+    const b = document.getElementById("btnBahar");
+    if (b) {
+      b.dataset.sev = String(sev);
+      b.title = b.ariaLabel = "Bahar: " + SEV[sev][0];
+    }
   }
 })();

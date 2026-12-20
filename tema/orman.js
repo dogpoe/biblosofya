@@ -3,9 +3,9 @@
 /* Kar ve yağmur burada, #kar tuvalinde çizilir. Bahar ayrı modülde (bahar.js, #bahar tuvali); burası yalnızca açıp kapatır. */
 (()=>{const h=document.documentElement,lib=document.getElementById("library"),rd=document.getElementById("reader"),nt=document.getElementById("notes");
   const TURLER=["kar","yagmur","bahar"],ADLAR={kar:"Kar",yagmur:"Yağmur",bahar:"Bahar"},ANAHTAR={kar:"karsev",yagmur:"yagsev",bahar:"baharsev"};
-  let hava="kar";try{const v=localStorage.getItem("hava");if(TURLER.includes(v))hava=v}catch(e){}
+  let rzT=0;let hava="kar";try{const v=localStorage.getItem("hava");if(TURLER.includes(v))hava=v}catch(e){}
   const arka=document.createElement("div");arka.id="arka";arka.setAttribute("aria-hidden","true");document.body.prepend(arka);
-  h.dataset.hava=hava;const gece=()=>{h.classList.toggle("ormG",/dark/.test(getComputedStyle(h).colorScheme))};
+  h.dataset.hava=hava;const gece=()=>{const g=/dark/.test(getComputedStyle(h).colorScheme);if(g!==h.classList.contains("ormG")){h.classList.toggle("ormG",g);clearTimeout(rzT);rzT=setTimeout(()=>ruzgarUygula(),60)}};
   gece();new MutationObserver(gece).observe(h,{attributes:true,attributeFilter:["data-tema","data-kenar"]});
   try{matchMedia("(prefers-color-scheme:dark)").addEventListener("change",gece)}catch(e){}
   const c=document.createElement("canvas");c.id="kar";c.setAttribute("aria-hidden","true");arka.after(c);
@@ -14,7 +14,7 @@
   const SEVLER={
     kar:window.KAR_SEV||[["Kar kapalı",0,0],["Çok sakin",.3,.35],["Sakin",1,1],["Orta",1.5,1.6],["Yoğun",2.2,2.4]],
     yagmur:[["Yağmur kapalı",0,0],["Çok sakin",.7,.35],["Sakin",.9,1],["Orta",1.15,1.6],["Yoğun",1.4,2.4]],
-    bahar:[["Bahar kapalı",0,0],["Çok sakin",0,0],["Sakin",0,0],["Orta",0,0],["Yoğun",0,0]]   // bahar ayarlarının içeriği bahar.js'te
+    bahar:[["Sabit resim",0,0],["Çok sakin",0,0],["Sakin",0,0],["Orta",0,0],["Yoğun",0,0]]   // bahar ayarlarının içeriği bahar.js'te
   };
   const sevOku=t=>{let v=2;try{const n=parseInt(localStorage.getItem(ANAHTAR[t]));if(n>=0&&n<5)v=n}catch(e){}return v};
   let sev=sevOku(hava),SEV=SEVLER[hava];
@@ -50,6 +50,10 @@
   new MutationObserver(basla).observe(rd,{attributes:true,attributeFilter:["hidden"]});
   new MutationObserver(basla).observe(lib,{attributes:true,attributeFilter:["hidden"]});
   if(nt)new MutationObserver(basla).observe(nt,{attributes:true,attributeFilter:["hidden"]});
+  // rüzgâr (ağaç salınımı, tema/ruzgar.js): yağmurda ayarla artar (1-4); karda yalnız en şiddetli ayarda (hafif-orta);
+  // bahar'da ayar kaç olursa olsun hep hafif; sabit resim / kapalı (ayar 0)'da yok. Kar bahar resimlerini kullanır.
+  const ruzgarGucu=()=>sev<=0?0:hava==="yagmur"?sev:hava==="kar"?(sev===4?2:0):1;
+  function ruzgarUygula(){try{const R=window.RUZGAR;if(!R)return;R.varyant({hava:hava==="yagmur"?"yagmur":"bahar",gece:h.classList.contains("ormG")});R.guc(ruzgarGucu())}catch(e){}}
   // simgeler (üst düğme seçili havayı gösterir; gece/gündüz düğmesiyle karışmasın diye güneş yok)
   const sv=ic=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+ic+'</svg>';
   const IKON={
@@ -59,10 +63,10 @@
   const ISE=sv('<path d="M6 6l12 12M18 6L6 18"/>');
   const pop=document.createElement("div");pop.id="karPop";pop.hidden=true;pop.setAttribute("role","group");pop.setAttribute("aria-label","Hava");
   document.body.append(pop);
-  const ad=()=>ADLAR[hava]+" · "+(sev>0?SEV[sev][0]:"kapalı");
+  const ad=()=>ADLAR[hava]+" · "+(sev>0?SEV[sev][0]:(hava==="bahar"?"sabit resim":"kapalı"));
   const yaz=()=>{   // açılır kutu: üstte hava türü, altta o havanın 4 ayarı
     pop.innerHTML='<div class="kptit">Hava</div><div class="hvtur" role="group" aria-label="Hava türü">'+TURLER.map(t=>'<button type="button" data-h="'+t+'" aria-pressed="'+(t===hava)+'" class="'+(t===hava?"sec":"")+'">'+IKON[t]+'<span>'+ADLAR[t]+'</span></button>').join("")+'</div>'+
-      '<div class="kpsira"><button type="button" data-s="0" aria-label="'+ADLAR[hava]+' kapalı" class="kp0">'+ISE+'</button>'+[1,2,3,4].map(i=>'<button type="button" data-s="'+i+'" aria-label="'+ADLAR[hava]+" "+SEV[i][0]+'">'+IKON[hava]+'</button>').join("")+'</div><div class="kpad" id="kpad"></div>'};
+      '<div class="kpsira"><button type="button" data-s="0" aria-label="'+ADLAR[hava]+(hava==="bahar"?" sabit resim":" kapalı")+'" class="kp0">'+ISE+'</button>'+[1,2,3,4].map(i=>'<button type="button" data-s="'+i+'" aria-label="'+ADLAR[hava]+" "+SEV[i][0]+'">'+IKON[hava]+'</button>').join("")+'</div><div class="kpad" id="kpad"></div>'};
   const isaret=()=>{pop.querySelectorAll("button[data-s]").forEach(b=>{const n=+b.dataset.s;b.classList.toggle("on",n>0&&n<=sev);b.classList.toggle("sec",n===sev);b.setAttribute("aria-pressed",n===sev)});const k=document.getElementById("kpad");if(k)k.textContent=ad()};
   const dugme=()=>{const b=document.getElementById("btnKar");if(!b)return;b.innerHTML=IKON[hava];b.dataset.sev=sev;b.dataset.hava=hava;b.title=b.ariaLabel="Hava: "+ad()};
   const konum=()=>{const b=document.getElementById("btnKar");if(!b)return;const r=b.getBoundingClientRect(),w=pop.offsetWidth;pop.style.top=Math.round(r.bottom+8)+"px";pop.style.left=Math.max(8,Math.min(innerWidth-w-8,Math.round(r.left+r.width/2-w/2)))+"px"};
@@ -76,10 +80,12 @@
   // seçili havanın ayarını değiştirir
   window.karDegis=n=>{sev=n;try{localStorage.setItem(ANAHTAR[hava],sev)}catch(e){}
     if(hava==="bahar"){try{if(window.baharDegis)window.baharDegis(n)}catch(e){}}else{olc();basla()}
-    dugme();isaret();return SEV[sev][0]};
+    dugme();isaret();ruzgarUygula();return SEV[sev][0]};
   // havayı değiştirir (kar / yağmur / bahar); her havanın kendi ayarı korunur
   window.havaDegis=t=>{if(!TURLER.includes(t)||t===hava)return hava;hava=t;try{localStorage.setItem("hava",hava)}catch(e){}
     h.dataset.hava=hava;SEV=SEVLER[hava];sev=sevOku(hava);calis=false;olc();baharaBildir();basla();
-    if(!pop.hidden){yaz();konum()}dugme();isaret();return hava};
+    if(!pop.hidden){yaz();konum()}dugme();isaret();ruzgarUygula();return hava};
   olc();dugme();basla();
+  // ruzgar.js ayrı bir dosya olarak sonra yüklenir: yüklendiğinde (load) kayıtlı hava ve ayara göre rüzgârı başlat
+  if(document.readyState==="complete")setTimeout(ruzgarUygula,0);else addEventListener("load",()=>ruzgarUygula());
 })();
