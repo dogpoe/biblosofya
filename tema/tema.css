@@ -19,6 +19,11 @@ html[data-tema="gece"],html[data-kenar="koyu"]{
   --accent:#F07A3C;--accent-ink:#1E1410;--hot:#F5A93A;--shadow:rgba(0,0,0,.55);--danger:#FF7088;
   --veil:rgba(30,20,16,.96);color-scheme:dark}
 html[data-tema="gunduz"]:not([data-kenar="koyu"]){color-scheme:light}
+/* Kenarlar "Açık" seçiliyken kütüphanede Gece düğmesi açık olsa bile okuma ekranı açık kalsın (gece kuralı daha sonra yazıldığı için eskiden kazanıyordu) */
+html[data-tema="gece"][data-kenar="acik"]{
+  --desk:#FFF6EA;--desk-2:#FBE6D0;--ink:#3A1E14;--ink-soft:#8A6552;--rule:#F0D4B8;
+  --accent:#D9541E;--accent-ink:#FFF6EA;--hot:#F39A1F;--paper:#FFFFFF;--shadow:rgba(150,60,20,.18);--danger:#B0182F;
+  --veil:rgba(255,246,234,.96);color-scheme:light}
 
 body{font-family:var(--f-body)}
 :lang(tr){hyphens:manual}

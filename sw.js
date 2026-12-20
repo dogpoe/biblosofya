@@ -9,7 +9,7 @@ const DOSYALAR = [
   "lib/pdf-lib.min.js",
   "lib/unrar.min.js",
   "lib/unrar.wasm",
-  "tema/tema.css?v=28",
+  "tema/tema.css?v=29",
   "tema/yazi.css",
   "tema/orman.css",
   "tema/orman.js",
