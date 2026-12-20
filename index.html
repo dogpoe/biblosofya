@@ -3370,7 +3370,8 @@ function loadNote(){const n=curNote();nText.value=n.text||"";nText.scrollTop=0;i
 const nMeas=document.createElement("textarea");nMeas.setAttribute("aria-hidden","true");nMeas.tabIndex=-1;nMeas.className="nmeas";nMeas.readOnly=true;nPaper.append(nMeas);
 const nFits=t=>{nMeas.value=t;return nMeas.scrollHeight<=nMeas.clientHeight+1};
 const nOver=()=>nText.scrollHeight>nText.clientHeight+1;
-const nLines=t=>{nMeas.value=t;const lh=paperW/11.4;return Math.max(0,Math.round((nMeas.scrollHeight-lh*.875)/lh))};
+// a textarea never reports less than its own height: measure the text with the box squeezed to nothing
+const nLines=t=>{nMeas.value=t;nMeas.style.height="0";const sh=nMeas.scrollHeight;nMeas.style.height="";const lh=paperW/11.4;return Math.max(t.trim()?1:0,Math.round((sh-lh*.875)/lh))};
 // how much of `ins` fits between `base` and `after` (cut at a space or line end, never in the middle of a word)
 function nFitK(base,ins,after){let lo=0,hi=Math.min(ins.length,8000);while(lo<hi){const mid=(lo+hi+1)>>1;if(nFits(base+ins.slice(0,mid)+after))lo=mid;else hi=mid-1}
   let k=lo;if(k<ins.length&&k>0&&!/\s/.test(ins[k])&&!/\s/.test(ins[k-1])){let j=k;while(j>0&&!/\s/.test(ins[j-1]))j--;if(j>0)k=j}return k}   // cut at a space or a line end: only when the cut falls inside a word, step back to the word's start
