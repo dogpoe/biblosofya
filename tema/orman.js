@@ -14,7 +14,7 @@
   const SEVLER={
     kar:window.KAR_SEV||[["Kar kapalı",0,0],["Çok sakin",.3,.35],["Sakin",1,1],["Orta",1.5,1.6],["Yoğun",2.2,2.4]],
     yagmur:[["Yağmur kapalı",0,0],["Çok sakin",.7,.35],["Sakin",.9,1],["Orta",1.15,1.6],["Yoğun",1.4,2.4]],
-    bahar:[["Bahar kapalı",0,0],["Çok sakin",0,0],["Sakin",0,0],["Orta",0,0],["Yoğun",0,0]]   // bahar ayarlarının içeriği bahar.js'te
+    bahar:[["Sabit resim",0,0],["Çok sakin",0,0],["Sakin",0,0],["Orta",0,0],["Yoğun",0,0]]   // bahar ayarlarının içeriği bahar.js'te
   };
   const sevOku=t=>{let v=2;try{const n=parseInt(localStorage.getItem(ANAHTAR[t]));if(n>=0&&n<5)v=n}catch(e){}return v};
   let sev=sevOku(hava),SEV=SEVLER[hava];
@@ -59,10 +59,10 @@
   const ISE=sv('<path d="M6 6l12 12M18 6L6 18"/>');
   const pop=document.createElement("div");pop.id="karPop";pop.hidden=true;pop.setAttribute("role","group");pop.setAttribute("aria-label","Hava");
   document.body.append(pop);
-  const ad=()=>ADLAR[hava]+" · "+(sev>0?SEV[sev][0]:"kapalı");
+  const ad=()=>ADLAR[hava]+" · "+(sev>0?SEV[sev][0]:(hava==="bahar"?"sabit resim":"kapalı"));
   const yaz=()=>{   // açılır kutu: üstte hava türü, altta o havanın 4 ayarı
     pop.innerHTML='<div class="kptit">Hava</div><div class="hvtur" role="group" aria-label="Hava türü">'+TURLER.map(t=>'<button type="button" data-h="'+t+'" aria-pressed="'+(t===hava)+'" class="'+(t===hava?"sec":"")+'">'+IKON[t]+'<span>'+ADLAR[t]+'</span></button>').join("")+'</div>'+
-      '<div class="kpsira"><button type="button" data-s="0" aria-label="'+ADLAR[hava]+' kapalı" class="kp0">'+ISE+'</button>'+[1,2,3,4].map(i=>'<button type="button" data-s="'+i+'" aria-label="'+ADLAR[hava]+" "+SEV[i][0]+'">'+IKON[hava]+'</button>').join("")+'</div><div class="kpad" id="kpad"></div>'};
+      '<div class="kpsira"><button type="button" data-s="0" aria-label="'+ADLAR[hava]+(hava==="bahar"?" sabit resim":" kapalı")+'" class="kp0">'+ISE+'</button>'+[1,2,3,4].map(i=>'<button type="button" data-s="'+i+'" aria-label="'+ADLAR[hava]+" "+SEV[i][0]+'">'+IKON[hava]+'</button>').join("")+'</div><div class="kpad" id="kpad"></div>'};
   const isaret=()=>{pop.querySelectorAll("button[data-s]").forEach(b=>{const n=+b.dataset.s;b.classList.toggle("on",n>0&&n<=sev);b.classList.toggle("sec",n===sev);b.setAttribute("aria-pressed",n===sev)});const k=document.getElementById("kpad");if(k)k.textContent=ad()};
   const dugme=()=>{const b=document.getElementById("btnKar");if(!b)return;b.innerHTML=IKON[hava];b.dataset.sev=sev;b.dataset.hava=hava;b.title=b.ariaLabel="Hava: "+ad()};
   const konum=()=>{const b=document.getElementById("btnKar");if(!b)return;const r=b.getBoundingClientRect(),w=pop.offsetWidth;pop.style.top=Math.round(r.bottom+8)+"px";pop.style.left=Math.max(8,Math.min(innerWidth-w-8,Math.round(r.left+r.width/2-w/2)))+"px"};
