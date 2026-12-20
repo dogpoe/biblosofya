@@ -21,12 +21,14 @@
       const r=p.r*ol;x.drawImage(p.k.s,p.x-r,p.y-r,r*2,r*2)}};
   const olc=()=>{const D=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;c.width=W*D;c.height=H*D;x.setTransform(D,0,0,D,0,0);
     fl=[];for(const k of kat){const n=Math.min(Math.round(W*H/k.b*SEV[sev][2]),700);for(let i=0;i<n;i++)fl.push(yeni(k))}ciz(0)};
-  const gorunur=()=>sev>0&&!document.hidden&&!lib.hidden&&rd.hidden;
+  const nt=document.getElementById("notes");
+  const gorunur=()=>sev>0&&!document.hidden&&((!lib.hidden&&rd.hidden)||(nt&&!nt.hidden));   // kütüphane ya da Notlar açıkken (kitap okurken yok)
   const kare=t=>{if(!gorunur()){calis=false;return}requestAnimationFrame(kare);const dt=Math.min(.05,(t-son)/1000);son=t;ciz(dt)};
   const basla=()=>{if(azalt||calis||!gorunur())return;calis=true;son=performance.now();requestAnimationFrame(kare)};
   addEventListener("resize",olc);document.addEventListener("visibilitychange",basla);
   new MutationObserver(basla).observe(rd,{attributes:true,attributeFilter:["hidden"]});
   new MutationObserver(basla).observe(lib,{attributes:true,attributeFilter:["hidden"]});
+  if(nt)new MutationObserver(basla).observe(nt,{attributes:true,attributeFilter:["hidden"]});
   // ayar kutusu: kar simgesine dokununca açılır (puan ver çubuğu gibi)
   const flake='<svg viewBox="0 0 24 24" aria-hidden="true">'+[0,60,120,180,240,300].map(r=>'<path transform="rotate('+r+' 12 12)" d="M12 12V2.6M12 6.6l-2.6-2M12 6.6l2.6-2"/>').join("")+'</svg>';
   const pop=document.createElement("div");pop.id="karPop";pop.hidden=true;pop.setAttribute("role","group");pop.setAttribute("aria-label","Kar yoğunluğu");

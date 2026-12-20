@@ -98,3 +98,15 @@ html .rafgrid .lsec .case{
 html.ormG .rafgrid .lsec .case{--tahta-ust:transparent;--tahta-ust2:transparent;--tahta-on:rgba(78,48,24,.62);--tahta-on2:rgba(34,19,8,.82);--golge:rgba(0,0,0,.34);--ustgolge:rgba(0,0,0,.30)}
 /* kitaplar: biraz derinlik */
 html .rafgrid .spine{box-shadow:3px 2px 5px rgba(0,0,0,.30),inset 0 2px 0 rgba(255,255,255,.22),inset -2px 0 0 rgba(0,0,0,.10)}
+
+/* ===== Notlar ekranı: arkada orman ve hava (kitap okurken yok, notlarda var) ===== */
+html:has(#notes:not([hidden])) #arka,html:has(#notes:not([hidden])) #kar{display:block}
+html:has(#notes:not([hidden])){background:var(--desk)}
+html:has(#notes:not([hidden])) body,html:has(#notes:not([hidden])) .app,html:has(#notes:not([hidden])) #reader{background:transparent!important}
+html:has(#notes:not([hidden])) :is(#reader,#tools,.bar,.foot,#noteChip){visibility:hidden!important}
+.notes{background:transparent!important}
+.notes .nbar{background:color-mix(in srgb,var(--desk) 90%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.notes .nbody{margin:8px 8px 10px;padding:10px 12px calc(12px + var(--sb));border-radius:20px;background:color-mix(in srgb,var(--desk) 80%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1.5px solid color-mix(in srgb,var(--desk) 55%,white);box-shadow:0 14px 40px rgba(40,25,10,.2)}
+@media (min-width:900px){
+  .notes .nbody{width:min(1120px,92vw);margin:14px auto 18px;padding:18px 22px;border-radius:22px}
+}
